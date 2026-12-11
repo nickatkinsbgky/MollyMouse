@@ -23,7 +23,6 @@
         const s = size / 512;
         ctx.scale(s, s);
 
-        // Warm golden-amber background
         const bgGrad = ctx.createRadialGradient(256, 200, 40, 256, 256, 360);
         bgGrad.addColorStop(0, '#FEF3C7');
         bgGrad.addColorStop(0.65, '#FDE68A');
@@ -31,7 +30,6 @@
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, 512, 512);
 
-        // Soft decorative ring
         ctx.beginPath();
         ctx.arc(256, 262, 206, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
@@ -176,7 +174,6 @@
         ctx.strokeStyle = '#92400E';
         ctx.stroke();
 
-        // Cheese Holes
         ctx.fillStyle = '#D97706';
         ctx.beginPath(); ctx.arc(-18, 8, 11, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(24, 10, 9, 0, Math.PI * 2); ctx.fill();
@@ -316,6 +313,11 @@
       50% { transform: rotate(8deg); }
     }
 
+    @keyframes sparkleTwinkle {
+      0%, 100% { opacity: 0.4; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
     .anim-float { animation: gentleFloat 3.4s ease-in-out infinite; }
     .anim-bounce { animation: happyBounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
     .anim-shake { animation: wrongShake 0.42s ease-in-out; }
@@ -330,6 +332,10 @@
     .mouse-tail {
       transform-origin: 130px 206px;
       animation: tailWag 2.6s ease-in-out infinite;
+    }
+    .wand-sparkle {
+      transform-origin: 205px 115px;
+      animation: sparkleTwinkle 1.6s ease-in-out infinite;
     }
 
     .confetti-piece {
@@ -442,8 +448,23 @@
         <div class="sm:col-span-5 flex flex-col items-center justify-center relative">
           <div id="mouseStageWrap" class="w-48 h-48 sm:w-52 sm:h-52 flex items-center justify-center anim-float">
             <svg id="mollySvg" viewBox="0 0 260 270" class="w-full h-full overflow-visible" aria-label="Molly Mouse character">
+              <defs>
+                <linearGradient id="rainbowShirtGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#F43F5E" />
+                  <stop offset="33%" stop-color="#F59E0B" />
+                  <stop offset="66%" stop-color="#10B981" />
+                  <stop offset="100%" stop-color="#6366F1" />
+                </linearGradient>
+              </defs>
+
               <!-- Ground Shadow -->
               <ellipse cx="130" cy="252" rx="68" ry="10" fill="#FDE68A" opacity="0.75" />
+
+              <!-- Back Accessory Layer (Superhero Cape) -->
+              <g id="accCapeGroup" class="hidden">
+                <path d="M 94 128 L 54 226 Q 130 242 206 226 L 166 128 Z" fill="#DC2626" stroke="#7F1D1D" stroke-width="2.5" stroke-linejoin="round" />
+                <path d="M 102 132 L 74 220 Q 130 232 186 220 L 158 132 Z" fill="#FBBF24" opacity="0.35" />
+              </g>
 
               <!-- Wagging Tail -->
               <path class="mouse-tail" d="M 155 206 Q 212 200 222 162 Q 228 140 212 135" fill="none" stroke="#F472B6" stroke-width="7" stroke-linecap="round" />
@@ -468,7 +489,6 @@
               <!-- Blue Denim Shorts -->
               <g id="mouseShorts">
                 <path d="M 86 184 L 174 184 L 178 216 L 136 216 L 130 204 L 124 216 L 82 216 Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="2.5" stroke-linejoin="round" />
-                <!-- Waistband & Brass Buttons -->
                 <rect x="85" y="182" width="90" height="10" rx="4" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="2" />
                 <circle cx="118" cy="187" r="2.5" fill="#FBBF24" />
                 <circle cx="142" cy="187" r="2.5" fill="#FBBF24" />
@@ -479,18 +499,14 @@
               <g id="mouseBellyGroup">
                 <ellipse id="bellyOuter" cx="130" cy="166" rx="44" ry="36" fill="#94A3B8" stroke="#475569" stroke-width="2.5" />
                 <ellipse id="bellyInner" cx="130" cy="169" rx="31" ry="26" fill="#FEF3C7" />
-                <!-- Cute Belly Button (becomes visible as shirt rides up!) -->
                 <path id="bellyButton" d="M 127 177 Q 130 180 133 177" fill="none" stroke="#D97706" stroke-width="2.2" stroke-linecap="round" opacity="0.2" />
               </g>
 
               <!-- Graphic T-Shirt (rides up higher over the belly as fullness increases) -->
               <g id="mouseShirtGroup">
-                <!-- Left & Right Sleeves -->
                 <path d="M 92 126 L 68 142 L 77 156 L 96 144 Z" fill="#F43F5E" class="shirt-fill" stroke="#1E293B" stroke-width="2.2" stroke-linejoin="round" />
                 <path d="M 168 126 L 192 142 L 183 156 L 164 144 Z" fill="#F43F5E" class="shirt-fill" stroke="#1E293B" stroke-width="2.2" stroke-linejoin="round" />
-                <!-- Shirt Torso Path (dynamically updated in JS) -->
                 <path id="shirtTorso" d="M 92 124 L 168 124 L 175 184 Q 130 188 85 184 Z" fill="#F43F5E" class="shirt-fill" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round" />
-                <!-- Shirt Chest Emblem -->
                 <g id="shirtEmblem" transform="translate(130, 146)">
                   <polygon points="-11,6 11,6 4,-8" fill="#FBBF24" stroke="#92400E" stroke-width="1.5" stroke-linejoin="round" />
                   <circle cx="-1" cy="2" r="2" fill="#D97706" />
@@ -498,10 +514,26 @@
                 </g>
               </g>
 
+              <!-- Neck Accessory: Pink Cozy Scarf -->
+              <g id="accScarfGroup" class="hidden">
+                <path d="M 96 122 Q 130 136 164 122 L 160 134 Q 130 146 100 134 Z" fill="#EC4899" stroke="#831843" stroke-width="2" stroke-linejoin="round" />
+                <path d="M 142 132 L 154 162 L 140 165 L 132 135 Z" fill="#F472B6" stroke="#831843" stroke-width="2" stroke-linejoin="round" />
+                <line x1="142" y1="163" x2="140" y2="170" stroke="#831843" stroke-width="2" />
+                <line x1="148" y1="162" x2="147" y2="169" stroke="#831843" stroke-width="2" />
+              </g>
+
               <!-- Side Paws / Arms -->
               <g id="mouseArms">
                 <ellipse cx="70" cy="153" rx="9" ry="7" fill="#CBD5E1" stroke="#475569" stroke-width="2" />
                 <ellipse cx="190" cy="153" rx="9" ry="7" fill="#CBD5E1" stroke="#475569" stroke-width="2" />
+              </g>
+
+              <!-- Hand Accessory: Star Magic Wand -->
+              <g id="accWandGroup" class="hidden">
+                <line x1="190" y1="153" x2="212" y2="112" stroke="#78350F" stroke-width="4" stroke-linecap="round" />
+                <polygon points="212,96 216,106 227,106 218,113 221,123 212,117 203,123 206,113 197,106 208,106" fill="#FACC15" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round" />
+                <circle class="wand-sparkle" cx="198" cy="94" r="3" fill="#38BDF8" />
+                <circle class="wand-sparkle" cx="228" cy="96" r="2.5" fill="#F472B6" />
               </g>
 
               <!-- Head, Big Mouse Ears, Pink Bow & Face -->
@@ -514,7 +546,7 @@
                 <circle cx="176" cy="56" r="18" fill="#FBCFE8" />
 
                 <!-- Cute Bow on Left Ear -->
-                <g transform="translate(96, 36) rotate(-18)">
+                <g id="defaultEarBow" transform="translate(96, 36) rotate(-18)">
                   <polygon points="0,0 -14,-9 -14,9" fill="#EC4899" stroke="#831843" stroke-width="1.8" stroke-linejoin="round" />
                   <polygon points="0,0 14,-9 14,9" fill="#EC4899" stroke="#831843" stroke-width="1.8" stroke-linejoin="round" />
                   <circle cx="0" cy="0" r="4.5" fill="#FBCFE8" stroke="#831843" stroke-width="1.8" />
@@ -522,7 +554,7 @@
 
                 <!-- Head Shape -->
                 <ellipse cx="130" cy="92" rx="44" ry="37" fill="#94A3B8" stroke="#475569" stroke-width="2.5" />
-                <!-- Muzzle / Cheeks (expand slightly when full) -->
+                <!-- Muzzle / Cheeks -->
                 <ellipse id="cheekLeft" cx="105" cy="103" rx="11" ry="8" fill="#F9A8D4" opacity="0.65" />
                 <ellipse id="cheekRight" cx="155" cy="103" rx="11" ry="8" fill="#F9A8D4" opacity="0.65" />
 
@@ -531,6 +563,15 @@
                 <circle cx="116" cy="82" r="2.2" fill="#FFFFFF" />
                 <circle cx="146" cy="84" r="6.5" fill="#0F172A" />
                 <circle cx="148" cy="82" r="2.2" fill="#FFFFFF" />
+
+                <!-- Face Accessory: Star Sunglasses -->
+                <g id="accGlassesGroup" class="hidden">
+                  <line x1="88" y1="82" x2="100" y2="84" stroke="#1E293B" stroke-width="2.5" />
+                  <line x1="160" y1="84" x2="172" y2="82" stroke="#1E293B" stroke-width="2.5" />
+                  <line x1="125" y1="84" x2="135" y2="84" stroke="#1E293B" stroke-width="3" />
+                  <polygon points="114,70 118,79 128,79 120,85 123,94 114,88 105,94 108,85 100,79 110,79" fill="#0284C7" stroke="#EC4899" stroke-width="2" />
+                  <polygon points="146,70 150,79 160,79 152,85 155,94 146,88 137,94 140,85 132,79 142,79" fill="#0284C7" stroke="#EC4899" stroke-width="2" />
+                </g>
 
                 <!-- Pink Nose -->
                 <ellipse cx="130" cy="98" rx="7" ry="5" fill="#F43F5E" />
@@ -544,23 +585,57 @@
                 <line x1="76" y1="104" x2="98" y2="103" stroke="#475569" stroke-width="1.8" stroke-linecap="round" />
                 <line x1="162" y1="98" x2="186" y2="95" stroke="#475569" stroke-width="1.8" stroke-linecap="round" />
                 <line x1="162" y1="103" x2="184" y2="104" stroke="#475569" stroke-width="1.8" stroke-linecap="round" />
+
+                <!-- HATS LAYER -->
+                <!-- Hat 1: Golden Royal Crown -->
+                <g id="hatCrownGroup" class="hidden">
+                  <polygon points="104,58 108,34 120,48 130,28 140,48 152,34 156,58" fill="#FACC15" stroke="#92400E" stroke-width="2.2" stroke-linejoin="round" />
+                  <rect x="104" y="54" width="52" height="7" rx="3" fill="#F59E0B" stroke="#92400E" stroke-width="2" />
+                  <circle cx="130" cy="46" r="3.5" fill="#EC4899" />
+                  <circle cx="115" cy="50" r="2.5" fill="#38BDF8" />
+                  <circle cx="145" cy="50" r="2.5" fill="#10B981" />
+                </g>
+
+                <!-- Hat 2: Puffy Chef Hat -->
+                <g id="hatChefGroup" class="hidden">
+                  <path d="M 106 58 L 106 44 Q 94 38 102 24 Q 112 14 130 18 Q 148 14 158 24 Q 166 38 154 44 L 154 58 Z" fill="#FFFFFF" stroke="#475569" stroke-width="2.2" stroke-linejoin="round" />
+                  <rect x="106" y="50" width="48" height="9" rx="3" fill="#F1F5F9" stroke="#475569" stroke-width="2" />
+                </g>
+
+                <!-- Hat 3: Starry Wizard Hat -->
+                <g id="hatWizardGroup" class="hidden">
+                  <ellipse cx="130" cy="58" rx="38" ry="8" fill="#6D28D9" stroke="#3B0764" stroke-width="2.2" />
+                  <path d="M 104 57 L 134 10 L 156 57 Z" fill="#7C3AED" stroke="#3B0764" stroke-width="2.2" stroke-linejoin="round" />
+                  <polygon points="130,32 133,39 140,39 134,43 136,50 130,46 124,50 126,43 120,39 127,39" fill="#FDE047" />
+                </g>
+
+                <!-- Hat 4: Bunny Ears Headband -->
+                <g id="hatBunnyGroup" class="hidden">
+                  <path d="M 102 60 Q 130 48 158 60" fill="none" stroke="#EC4899" stroke-width="5" stroke-linecap="round" />
+                  <ellipse cx="114" cy="30" rx="8" ry="26" transform="rotate(-10 114 30)" fill="#FFFFFF" stroke="#475569" stroke-width="2.2" />
+                  <ellipse cx="114" cy="32" rx="4" ry="18" transform="rotate(-10 114 32)" fill="#F9A8D4" />
+                  <ellipse cx="146" cy="30" rx="8" ry="26" transform="rotate(10 146 30)" fill="#FFFFFF" stroke="#475569" stroke-width="2.2" />
+                  <ellipse cx="146" cy="32" rx="4" ry="18" transform="rotate(10 146 32)" fill="#F9A8D4" />
+                </g>
               </g>
             </svg>
           </div>
         </div>
 
-        <!-- Right Side: Speech Bubble, Outfit Switcher, Fullness Bar & Cheese Platter -->
+        <!-- Right Side: Speech Bubble, Wardrobe Button, Fullness Bar & Cheese Platter -->
         <div class="sm:col-span-7 flex flex-col justify-between space-y-3">
-          <!-- Speech Bubble + Outfit Button -->
+          <!-- Speech Bubble + Wardrobe Dress-Up Button -->
           <div class="flex items-start justify-between gap-2">
             <div class="flex-1 bg-amber-50 border-2 border-amber-300 rounded-2xl px-3.5 py-2.5 shadow-xs">
               <p id="mollySpeech" class="font-display font-semibold text-base sm:text-lg text-slate-800 leading-snug">
                 "Hi! Match or answer a word to feed me yummy Swiss cheese!"
               </p>
             </div>
-            <button id="cycleOutfitBtn" type="button" title="Change Molly's Outfit"
-              class="listen-btn-slot bg-pink-50 hover:bg-pink-100 active:scale-95 border-2 border-pink-300 rounded-2xl text-xl shadow-xs transition">
-              &#128085;
+            <button id="openWardrobeBtn" type="button" title="Open Molly's Wardrobe"
+              class="relative listen-btn-slot px-3 h-12 bg-pink-100 hover:bg-pink-200 active:scale-95 border-2 border-pink-300 rounded-2xl text-pink-950 font-display font-bold text-sm gap-1 shadow-xs transition">
+              <span class="text-xl">&#128087;</span>
+              <span class="hidden xs:inline">Closet</span>
+              <span id="wardrobeNewBadge" class="hidden absolute -top-2 -right-2 bg-rose-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full shadow">NEW!</span>
             </button>
           </div>
 
@@ -601,13 +676,18 @@
       <h2 class="font-display font-bold text-2xl sm:text-3xl text-amber-900">
         "Oof! My belly is SO full � I can't eat any more cheese! You Win, Molly!"
       </h2>
-      <p class="text-sm sm:text-base font-semibold text-slate-700">
+      <p id="victorySubtext" class="text-sm sm:text-base font-semibold text-slate-700">
         Every single vocabulary word was answered and Molly Mouse's t-shirt popped right over her full tummy!
       </p>
+      <div id="unlockCalloutBox" class="hidden bg-white/90 border-2 border-pink-400 rounded-2xl p-3 text-pink-950 font-display font-bold text-base sm:text-lg shadow-xs"></div>
       <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
         <button id="playAgainBtn" type="button"
           class="bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-display font-bold text-lg px-6 py-3 rounded-2xl shadow">
           &#128260; Play List Again
+        </button>
+        <button id="victoryWardrobeBtn" type="button"
+          class="bg-pink-500 hover:bg-pink-600 active:scale-95 text-white font-display font-bold text-lg px-5 py-3 rounded-2xl shadow">
+          &#128087; Open Closet
         </button>
         <button id="switchListAfterWinBtn" type="button"
           class="bg-white hover:bg-slate-50 active:scale-95 text-slate-800 border-2 border-slate-300 font-bold text-base px-5 py-3 rounded-2xl">
@@ -625,17 +705,14 @@
       </div>
 
       <div id="matchArena" class="relative">
-        <!-- SVG Connector Lines (Desktop two-column overlay behind cards) -->
         <svg id="matchLinesSvg" class="hidden sm:block absolute inset-0 w-full h-full pointer-events-none z-0"></svg>
 
         <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-10">
-          <!-- Left Column: Words -->
           <div class="space-y-2.5">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-800 px-1">Vocabulary Words</h3>
             <div id="matchWordsCol" class="space-y-2.5"></div>
           </div>
 
-          <!-- Right Column: Definitions -->
           <div class="space-y-2.5">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-800 px-1">Definitions</h3>
             <div id="matchDefsCol" class="space-y-2.5"></div>
@@ -654,7 +731,6 @@
         </button>
       </div>
 
-      <!-- Prompt Card (Zero-Overlap Flex Layout) -->
       <div id="quizPromptCard" class="bg-white border-2 border-amber-300 rounded-3xl p-4 sm:p-5 shadow-xs">
         <div class="vocab-flex-card">
           <div class="vocab-text-col space-y-1">
@@ -672,7 +748,6 @@
         </div>
       </div>
 
-      <!-- 4 Multiple Choice Options -->
       <div id="quizOptionsList" class="space-y-2.5"></div>
     </section>
   </main>
@@ -687,7 +762,6 @@
         <span id="micBtnLabel">Speak Answer</span>
       </button>
 
-      <!-- Live 5-Bar Audio Visualizer + Transcript Pill -->
       <div class="flex-1 min-w-0 bg-slate-100 border border-slate-300 rounded-2xl px-3 py-2 flex items-center gap-2.5">
         <div id="voiceBars" class="flex items-end gap-1 h-5 flex-shrink-0" aria-hidden="true">
           <span class="w-1 bg-slate-400 rounded-full transition-all duration-75" style="height: 25%"></span>
@@ -744,14 +818,12 @@
       </div>
 
       <div class="p-4 overflow-y-auto space-y-4 flex-1">
-        <!-- Deck Name -->
         <div>
           <label for="deckTitleInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1">List Name</label>
           <input id="deckTitleInput" type="text" placeholder="e.g., Week 12 Science Words"
             class="w-full border-2 border-slate-300 focus:border-amber-500 rounded-xl px-3.5 py-2.5 font-bold text-slate-900 focus:outline-none" />
         </div>
 
-        <!-- Photo OCR & Paste Parser -->
         <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-amber-900">&#128248; Snap Worksheet Photo or Paste Text</span>
@@ -769,7 +841,6 @@
           </button>
         </div>
 
-        <!-- Editable Word Pairs List -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Review & Edit Pairs</span>
@@ -788,15 +859,86 @@
     </div>
   </div>
 
+  <!-- MODAL 3: Molly's Dress-Up Wardrobe Closet -->
+  <div id="wardrobeModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-pink-200 bg-gradient-to-r from-pink-50 to-amber-50 flex items-center justify-between">
+        <div>
+          <h2 class="font-display font-bold text-xl text-pink-950">&#128087; Molly's Dress-Up Closet</h2>
+          <p id="wardrobeStatsSub" class="text-xs font-extrabold text-amber-800">&#127942; 0 Lifetime Wins � Win rounds to unlock more styles!</p>
+        </div>
+        <button id="closeWardrobeBtn" type="button" class="w-10 h-10 rounded-xl bg-white hover:bg-pink-100 border border-pink-200 font-extrabold text-slate-700">&#10005;</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-5 flex-1">
+        <!-- Outfits Section -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-pink-800">&#128085; T-Shirts & Outfits</h3>
+            <span id="outfitUnlockCount" class="text-xs font-bold text-slate-500">2 / 6 Unlocked</span>
+          </div>
+          <div id="wardrobeOutfitsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <!-- Hats Section -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-800">&#128081; Hats & Headwear</h3>
+            <span id="hatUnlockCount" class="text-xs font-bold text-slate-500">1 / 5 Unlocked</span>
+          </div>
+          <div id="wardrobeHatsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <!-- Accessories Section -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-800">&#10024; Accessories</h3>
+            <span id="accUnlockCount" class="text-xs font-bold text-slate-500">1 / 5 Unlocked</span>
+          </div>
+          <div id="wardrobeAccGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+      </div>
+
+      <div class="px-4 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <button id="randomizeOutfitBtn" type="button"
+          class="px-4 py-2.5 rounded-xl bg-pink-100 hover:bg-pink-200 text-pink-950 font-display font-bold text-sm border border-pink-300">
+          &#127922; Mix & Match Unlocked
+        </button>
+        <button id="doneWardrobeBtn" type="button"
+          class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-display font-bold text-base shadow">
+          &#9989; Done Dressing Up
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (() => {
       const STORAGE_KEY = 'molly_mouse_v2_state';
 
       const OUTFITS = [
-        { name: 'Coral Tee', shirt: '#F43F5E', stroke: '#881337', emblem: 'cheese' },
-        { name: 'Mint Star', shirt: '#10B981', stroke: '#065F46', emblem: 'star' },
-        { name: 'Purple Heart', shirt: '#8B5CF6', stroke: '#4C1D95', emblem: 'heart' },
-        { name: 'Sunny Polka', shirt: '#F59E0B', stroke: '#78350F', emblem: 'polka' }
+        { id: 'coral', name: 'Coral Tee', icon: '&#129472;', unlockWins: 0, shirt: '#F43F5E', stroke: '#881337', emblem: 'cheese' },
+        { id: 'mint', name: 'Mint Star', icon: '&#11088;', unlockWins: 0, shirt: '#10B981', stroke: '#065F46', emblem: 'star' },
+        { id: 'purple', name: 'Purple Heart', icon: '&#128156;', unlockWins: 1, shirt: '#8B5CF6', stroke: '#4C1D95', emblem: 'heart' },
+        { id: 'sunny', name: 'Sunny Polka', icon: '&#127804;', unlockWins: 2, shirt: '#F59E0B', stroke: '#78350F', emblem: 'polka' },
+        { id: 'royal', name: 'Royal Sky', icon: '&#128142;', unlockWins: 4, shirt: '#0EA5E9', stroke: '#0C4A6E', emblem: 'diamond' },
+        { id: 'rainbow', name: 'Rainbow Party', icon: '&#127752;', unlockWins: 6, shirt: 'url(#rainbowShirtGrad)', stroke: '#312E81', emblem: 'rainbow' }
+      ];
+
+      const HATS = [
+        { id: 'none', name: 'Pink Bow Only', icon: '&#127872;', unlockWins: 0 },
+        { id: 'crown', name: 'Golden Crown', icon: '&#128081;', unlockWins: 1 },
+        { id: 'chef', name: 'Cheese Chef', icon: '&#128104;&#8205;&#127859;', unlockWins: 2 },
+        { id: 'wizard', name: 'Star Wizard', icon: '&#129497;&#8205;&#9792;&#65039;', unlockWins: 4 },
+        { id: 'bunny', name: 'Bunny Ears', icon: '&#128048;', unlockWins: 6 }
+      ];
+
+      const ACCESSORIES = [
+        { id: 'none', name: 'No Extra', icon: '&#128045;', unlockWins: 0 },
+        { id: 'glasses', name: 'Star Shades', icon: '&#128374;&#65039;', unlockWins: 1 },
+        { id: 'scarf', name: 'Cozy Scarf', icon: '&#129507;', unlockWins: 2 },
+        { id: 'cape', name: 'Super Cape', icon: '&#129464;&#8205;&#9792;&#65039;', unlockWins: 3 },
+        { id: 'wand', name: 'Magic Wand', icon: '&#129668;', unlockWins: 5 }
       ];
 
       const DEFAULT_DECKS = [
@@ -837,6 +979,9 @@
         autoRead: false,
         autoMic: false,
         outfitIdx: 0,
+        hatId: 'none',
+        accessoryId: 'none',
+        hasNewUnlock: false,
         stats: { lifetimeCheese: 0, lifetimeWins: 0 },
         sessions: {}
       };
@@ -876,6 +1021,8 @@
         if (!state.decks.some(d => d.id === state.activeDeckId)) {
           state.activeDeckId = state.decks[0].id;
         }
+        if (!HATS.some(h => h.id === state.hatId)) state.hatId = 'none';
+        if (!ACCESSORIES.some(a => a.id === state.accessoryId)) state.accessoryId = 'none';
       }
 
       function saveState() {
@@ -951,7 +1098,7 @@
         } else {
           el.classList.add('bg-sky-50', 'border-sky-400', 'text-sky-950');
           badge.classList.add('bg-sky-200', 'text-sky-900');
-          badge.textContent = 'Listening';
+          badge.textContent = 'Dress Up';
         }
         txt.textContent = msg;
       }
@@ -1039,13 +1186,20 @@
         }
       }
 
-      // ---------- Molly Mouse Character & Outfit Rendering ----------
+      // ---------- Molly Mouse Character, Wardrobe & Outfits ----------
       function applyOutfitTheme() {
-        const outfit = OUTFITS[state.outfitIdx % OUTFITS.length];
+        const wins = state.stats.lifetimeWins || 0;
+        let outfit = OUTFITS[state.outfitIdx % OUTFITS.length];
+        if (outfit.unlockWins > wins) {
+          state.outfitIdx = 0;
+          outfit = OUTFITS[0];
+        }
+
         document.querySelectorAll('.shirt-fill').forEach(el => {
           el.setAttribute('fill', outfit.shirt);
           el.setAttribute('stroke', outfit.stroke);
         });
+
         const emblem = document.getElementById('shirtEmblem');
         if (outfit.emblem === 'cheese') {
           emblem.innerHTML = `<polygon points="-11,6 11,6 4,-8" fill="#FBBF24" stroke="#92400E" stroke-width="1.5" stroke-linejoin="round" /><circle cx="-1" cy="2" r="2" fill="#D97706" /><circle cx="4" cy="3" r="1.5" fill="#D97706" />`;
@@ -1053,9 +1207,36 @@
           emblem.innerHTML = `<polygon points="0,-10 3,-3 10,-3 4,2 6,9 0,5 -6,9 -4,2 -10,-3 -3,-3" fill="#FDE047" stroke="#854D0E" stroke-width="1.4" />`;
         } else if (outfit.emblem === 'heart') {
           emblem.innerHTML = `<path d="M 0 8 C -12 0 -12 -10 0 -4 C 12 -10 12 0 0 8 Z" fill="#F472B6" stroke="#831843" stroke-width="1.4" />`;
+        } else if (outfit.emblem === 'diamond') {
+          emblem.innerHTML = `<polygon points="0,-10 9,0 0,10 -9,0" fill="#BAE6FD" stroke="#0369A1" stroke-width="1.5" />`;
+        } else if (outfit.emblem === 'rainbow') {
+          emblem.innerHTML = `<path d="M -11 5 A 11 11 0 0 1 11 5" fill="none" stroke="#FDE047" stroke-width="3" /><path d="M -7 5 A 7 7 0 0 1 7 5" fill="none" stroke="#FFFFFF" stroke-width="2.5" />`;
         } else {
           emblem.innerHTML = `<circle cx="-7" cy="-3" r="3" fill="#FFFFFF" /><circle cx="7" cy="-2" r="3" fill="#FFFFFF" /><circle cx="0" cy="5" r="3" fill="#FFFFFF" />`;
         }
+
+        // Apply Hat
+        const activeHat = HATS.find(h => h.id === state.hatId && h.unlockWins <= wins) || HATS[0];
+        state.hatId = activeHat.id;
+
+        document.getElementById('hatCrownGroup').classList.toggle('hidden', activeHat.id !== 'crown');
+        document.getElementById('hatChefGroup').classList.toggle('hidden', activeHat.id !== 'chef');
+        document.getElementById('hatWizardGroup').classList.toggle('hidden', activeHat.id !== 'wizard');
+        document.getElementById('hatBunnyGroup').classList.toggle('hidden', activeHat.id !== 'bunny');
+        document.getElementById('defaultEarBow').classList.toggle('hidden', activeHat.id === 'bunny');
+
+        // Apply Accessory
+        const activeAcc = ACCESSORIES.find(a => a.id === state.accessoryId && a.unlockWins <= wins) || ACCESSORIES[0];
+        state.accessoryId = activeAcc.id;
+
+        document.getElementById('accGlassesGroup').classList.toggle('hidden', activeAcc.id !== 'glasses');
+        document.getElementById('accScarfGroup').classList.toggle('hidden', activeAcc.id !== 'scarf');
+        document.getElementById('accCapeGroup').classList.toggle('hidden', activeAcc.id !== 'cape');
+        document.getElementById('accWandGroup').classList.toggle('hidden', activeAcc.id !== 'wand');
+
+        // New unlock badge
+        const badge = document.getElementById('wardrobeNewBadge');
+        if (badge) badge.classList.toggle('hidden', !state.hasNewUnlock);
       }
 
       function updateMollyCharacter(eaten, total, animateEat = false) {
@@ -1126,6 +1307,139 @@
         }
       }
 
+      // ---------- Wardrobe Modal Logic ----------
+      function openWardrobeModal() {
+        state.hasNewUnlock = false;
+        saveState();
+        applyOutfitTheme();
+        renderWardrobeModal();
+        document.getElementById('wardrobeModal').classList.remove('hidden');
+      }
+
+      function closeWardrobeModal() {
+        document.getElementById('wardrobeModal').classList.add('hidden');
+      }
+
+      function renderWardrobeModal() {
+        const wins = state.stats.lifetimeWins || 0;
+        document.getElementById('wardrobeStatsSub').textContent = `&#127942; ${wins} Lifetime ${wins === 1 ? 'Win' : 'Wins'} � Win rounds to unlock more styles!`;
+
+        // Outfits Grid
+        const outfitsGrid = document.getElementById('wardrobeOutfitsGrid');
+        outfitsGrid.innerHTML = '';
+        let unlockedOutfits = 0;
+        OUTFITS.forEach((item, idx) => {
+          const unlocked = wins >= item.unlockWins;
+          if (unlocked) unlockedOutfits++;
+          const isEquipped = unlocked && state.outfitIdx === idx;
+          outfitsGrid.appendChild(createWardrobeTile({
+            icon: item.icon,
+            name: item.name,
+            unlocked,
+            isEquipped,
+            unlockWins: item.unlockWins,
+            onSelect: () => {
+              state.outfitIdx = idx;
+              saveState();
+              applyOutfitTheme();
+              renderWardrobeModal();
+              triggerHaptic(30);
+            }
+          }));
+        });
+        document.getElementById('outfitUnlockCount').textContent = `${unlockedOutfits} / ${OUTFITS.length} Unlocked`;
+
+        // Hats Grid
+        const hatsGrid = document.getElementById('wardrobeHatsGrid');
+        hatsGrid.innerHTML = '';
+        let unlockedHats = 0;
+        HATS.forEach(item => {
+          const unlocked = wins >= item.unlockWins;
+          if (unlocked) unlockedHats++;
+          const isEquipped = unlocked && state.hatId === item.id;
+          hatsGrid.appendChild(createWardrobeTile({
+            icon: item.icon,
+            name: item.name,
+            unlocked,
+            isEquipped,
+            unlockWins: item.unlockWins,
+            onSelect: () => {
+              state.hatId = item.id;
+              saveState();
+              applyOutfitTheme();
+              renderWardrobeModal();
+              triggerHaptic(30);
+            }
+          }));
+        });
+        document.getElementById('hatUnlockCount').textContent = `${unlockedHats} / ${HATS.length} Unlocked`;
+
+        // Accessories Grid
+        const accGrid = document.getElementById('wardrobeAccGrid');
+        accGrid.innerHTML = '';
+        let unlockedAcc = 0;
+        ACCESSORIES.forEach(item => {
+          const unlocked = wins >= item.unlockWins;
+          if (unlocked) unlockedAcc++;
+          const isEquipped = unlocked && state.accessoryId === item.id;
+          accGrid.appendChild(createWardrobeTile({
+            icon: item.icon,
+            name: item.name,
+            unlocked,
+            isEquipped,
+            unlockWins: item.unlockWins,
+            onSelect: () => {
+              state.accessoryId = item.id;
+              saveState();
+              applyOutfitTheme();
+              renderWardrobeModal();
+              triggerHaptic(30);
+            }
+          }));
+        });
+        document.getElementById('accUnlockCount').textContent = `${unlockedAcc} / ${ACCESSORIES.length} Unlocked`;
+      }
+
+      function createWardrobeTile({ icon, name, unlocked, isEquipped, unlockWins, onSelect }) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = !unlocked;
+        btn.className = `p-3 rounded-2xl border-2 text-left transition flex flex-col justify-between gap-1.5 ${
+          !unlocked
+            ? 'bg-slate-100 border-slate-200 opacity-70 cursor-not-allowed'
+            : isEquipped
+              ? 'bg-pink-50 border-pink-500 ring-2 ring-pink-300 shadow-xs'
+              : 'bg-white border-slate-200 hover:border-amber-400 active:scale-95'
+        }`;
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="text-2xl leading-none">${unlocked ? icon : '&#128274;'}</span>
+            ${
+              isEquipped
+                ? '<span class="text-[10px] font-extrabold uppercase bg-pink-500 text-white px-2 py-0.5 rounded-full">Wearing</span>'
+                : !unlocked
+                  ? `<span class="text-[10px] font-extrabold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">&#127942; ${unlockWins} ${unlockWins === 1 ? 'Win' : 'Wins'}</span>`
+                  : '<span class="text-[10px] font-bold text-slate-400">Tap to wear</span>'
+            }
+          </div>
+          <span class="font-display font-bold text-sm ${unlocked ? 'text-slate-900' : 'text-slate-500'} truncate w-full">${escapeHtml(name)}</span>
+        `;
+
+        if (unlocked) {
+          btn.addEventListener('click', onSelect);
+        }
+        return btn;
+      }
+
+      function getNewlyUnlockedItems(newWinTotal) {
+        const unlockedNow = [];
+        OUTFITS.forEach(o => { if (o.unlockWins === newWinTotal) unlockedNow.push(`${o.icon} ${o.name} Shirt`); });
+        HATS.forEach(h => { if (h.unlockWins === newWinTotal) unlockedNow.push(`${h.icon} ${h.name}`); });
+        ACCESSORIES.forEach(a => { if (a.unlockWins === newWinTotal) unlockedNow.push(`${a.icon} ${a.name}`); });
+        return unlockedNow;
+      }
+
       // ---------- Game Logic: Reward & Victory ----------
       function handleCorrectAnswer(wordObj, customMessage) {
         const deck = getActiveDeck();
@@ -1142,13 +1456,26 @@
         showBanner(customMessage || `Awesome! "${wordObj.word}" fed Molly Mouse a slice of cheese!`, 'success');
 
         const isFullWin = sess.eatenWedges >= sess.totalWedges;
+        const calloutEl = document.getElementById('unlockCalloutBox');
         if (isFullWin) {
           state.stats.lifetimeWins += 1;
+          const freshItems = getNewlyUnlockedItems(state.stats.lifetimeWins);
+          if (freshItems.length > 0) {
+            state.hasNewUnlock = true;
+            calloutEl.textContent = `&#127881; New Closet Unlock: ${freshItems.join(' + ')}!`;
+            calloutEl.classList.remove('hidden');
+          } else {
+            calloutEl.classList.add('hidden');
+          }
+          applyOutfitTheme();
           updateMollyCharacter(sess.eatenWedges, sess.totalWedges, true);
           document.getElementById('victoryCard').classList.remove('hidden');
           spawnConfetti();
-          speakText("I can't eat any more cheese! You win!");
+          speakText(freshItems.length > 0
+            ? "I can't eat any more cheese! You win, and unlocked new clothes in my closet!"
+            : "I can't eat any more cheese! You win!");
         } else {
+          calloutEl.classList.add('hidden');
           document.getElementById('victoryCard').classList.add('hidden');
           updateMollyCharacter(sess.eatenWedges, sess.totalWedges, true);
         }
@@ -2029,12 +2356,25 @@
         updateStatsDisplay();
       });
 
-      document.getElementById('cycleOutfitBtn').addEventListener('click', () => {
-        state.outfitIdx = (state.outfitIdx + 1) % OUTFITS.length;
+      // Wardrobe Events
+      document.getElementById('openWardrobeBtn').addEventListener('click', openWardrobeModal);
+      document.getElementById('victoryWardrobeBtn').addEventListener('click', openWardrobeModal);
+      document.getElementById('closeWardrobeBtn').addEventListener('click', closeWardrobeModal);
+      document.getElementById('doneWardrobeBtn').addEventListener('click', closeWardrobeModal);
+
+      document.getElementById('randomizeOutfitBtn').addEventListener('click', () => {
+        const wins = state.stats.lifetimeWins || 0;
+        const unlockedOutfits = OUTFITS.map((o, idx) => ({ ...o, idx })).filter(o => o.unlockWins <= wins);
+        const unlockedHats = HATS.filter(h => h.unlockWins <= wins);
+        const unlockedAcc = ACCESSORIES.filter(a => a.unlockWins <= wins);
+
+        state.outfitIdx = unlockedOutfits[Math.floor(Math.random() * unlockedOutfits.length)].idx;
+        state.hatId = unlockedHats[Math.floor(Math.random() * unlockedHats.length)].id;
+        state.accessoryId = unlockedAcc[Math.floor(Math.random() * unlockedAcc.length)].id;
         saveState();
         applyOutfitTheme();
-        const outfit = OUTFITS[state.outfitIdx];
-        showBanner(`Molly changed into her ${outfit.name} outfit!`, 'info');
+        renderWardrobeModal();
+        triggerHaptic([35, 30, 35]);
       });
 
       document.getElementById('resetRoundBtn').addEventListener('click', () => {
