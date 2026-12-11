@@ -359,15 +359,15 @@
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-amber-200/80 shadow-sm">
     <div class="max-w-3xl mx-auto px-3 py-2 space-y-2">
       <!-- Row 1: Brand, Active Deck Selector, Lists, Import -->
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <span class="text-2xl leading-none select-none" aria-hidden="true">🐭</span>
           <span class="font-display font-bold text-lg sm:text-xl text-amber-700 tracking-tight whitespace-nowrap">Molly Mouse</span>
         </div>
 
-        <div class="flex items-center gap-1.5 min-w-0">
+        <div class="relative z-40 flex items-center gap-1.5 min-w-0 ml-auto pointer-events-auto">
           <select id="deckSelect" aria-label="Choose vocabulary list"
-            class="max-w-[140px] sm:max-w-[200px] truncate bg-amber-50 border border-amber-300 text-slate-800 text-xs sm:text-sm font-bold rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400">
+            class="max-w-[115px] xs:max-w-[145px] sm:max-w-[210px] truncate bg-amber-50 border border-amber-300 text-slate-800 text-xs sm:text-sm font-bold rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400">
           </select>
 
           <button id="openLibraryBtn" type="button"
@@ -385,7 +385,7 @@
       </div>
 
       <!-- Row 2: Mode Switcher & Audio/Stats Popover Toggle -->
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="inline-flex bg-amber-100/80 p-1 rounded-xl border border-amber-200" role="tablist">
           <button id="modeMatchBtn" type="button" role="tab"
             class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition">
@@ -2249,7 +2249,7 @@ Orbit: The curved path of a planet around a star"
 
       // ---------- UI Sync & Event Wiring ----------
       function escapeHtml(str) {
-        return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": ''' }[m]));
+        return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '\x27' }[m]));
       }
       function escapeAttr(str) {
         return String(str).replace(/"/g, '&quot;');
