@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Molly Mouse" />
+  <title>Molly Mouse � Visual & Voice Vocabulary Game</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-warm: #FFFDF7;
+      --ink-dark: #1E293B;
+      --amber-cheese: #F59E0B;
+      --amber-light: #FEF3C7;
+      --sky-voice: #0284C7;
+      --emerald-ok: #059669;
+      --rose-retry: #E11D48;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-warm);
+      color: var(--ink-dark);
+      overflow-x: hidden;
+      padding-bottom: calc(130px + env(safe-area-inset-bottom, 16px));
+    }
+
+    .font-display {
+      font-family: 'Fredoka', cursive, sans-serif;
+    }
+
+    /* Strict non-overlapping flex card layout */
+    .vocab-flex-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .vocab-text-col {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    .listen-btn-slot {
+      flex: 0 0 auto;
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes happyBounce {
+      0%, 100% { transform: scale(1) translateY(0); }
+      35% { transform: scale(1.06, 0.94) translateY(3px); }
+      65% { transform: scale(0.96, 1.05) translateY(-10px); }
+    }
+
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    @keyframes speakingRing {
+      0% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.55); }
+      70% { box-shadow: 0 0 0 10px rgba(2, 132, 199, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0); }
+    }
+
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.55); }
+      70% { box-shadow: 0 0 0 14px rgba(225, 29, 72, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+    }
+
+    @keyframes tailWag {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(8deg); }
+    }
+
+    .anim-float { animation: gentleFloat 3.4s ease-in-out infinite; }
+    .anim-bounce { animation: happyBounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .anim-shake { animation: wrongShake 0.42s ease-in-out; }
+    .is-speaking {
+      animation: speakingRing 1.1s infinite;
+      border-color: #0284C7 !important;
+      background-color: #E0F2FE !important;
+    }
+    .mic-listening {
+      animation: micPulse 1.2s infinite;
+    }
+    .mouse-tail {
+      transform-origin: 130px 206px;
+      animation: tailWag 2.6s ease-in-out infinite;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 9999;
+      animation: confettiFall 2.4s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Compact Two-Tier Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-amber-200/80 shadow-sm">
+    <div class="max-w-3xl mx-auto px-3 py-2 space-y-2">
+      <!-- Row 1: Brand, Active Deck Selector, Lists, Import -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-2xl leading-none select-none" aria-hidden="true">&#128045;</span>
+          <span class="font-display font-bold text-lg sm:text-xl text-amber-700 tracking-tight whitespace-nowrap">Molly Mouse</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 min-w-0">
+          <select id="deckSelect" aria-label="Choose vocabulary list"
+            class="max-w-[140px] sm:max-w-[200px] truncate bg-amber-50 border border-amber-300 text-slate-800 text-xs sm:text-sm font-bold rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400">
+          </select>
+
+          <button id="openLibraryBtn" type="button"
+            class="inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-bold text-xs sm:text-sm px-2.5 py-2 rounded-xl border border-slate-300 transition whitespace-nowrap">
+            <span>&#128194;</span>
+            <span class="hidden xs:inline sm:inline">Lists</span>
+          </button>
+
+          <button id="openImportBtn" type="button"
+            class="inline-flex items-center gap-1 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold text-xs sm:text-sm px-2.5 py-2 rounded-xl shadow-sm transition whitespace-nowrap">
+            <span>&#10133;</span>
+            <span>Add</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Mode Switcher & Audio/Stats Popover Toggle -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="inline-flex bg-amber-100/80 p-1 rounded-xl border border-amber-200" role="tablist">
+          <button id="modeMatchBtn" type="button" role="tab"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition">
+            &#128279; Match Pairs
+          </button>
+          <button id="modeQuizBtn" type="button" role="tab"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition">
+            &#127919; Quiz & Cloze
+          </button>
+        </div>
+
+        <button id="toggleSettingsBtn" type="button"
+          class="inline-flex items-center gap-1.5 bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-xl transition">
+          <span>&#128266;</span>
+          <span>Audio & Stats</span>
+        </button>
+      </div>
+
+      <!-- Collapsible Audio & Stats Drawer -->
+      <div id="settingsBar" class="hidden pt-1 pb-1 border-t border-amber-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="ttsRateBtn" type="button"
+              class="px-2.5 py-1.5 rounded-lg bg-sky-100 text-sky-900 border border-sky-300">
+              Speed: 1.0x
+            </button>
+            <button id="autoReadBtn" type="button"
+              class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-300">
+              Auto-Read: OFF
+            </button>
+            <button id="autoMicBtn" type="button"
+              class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-300">
+              Auto-Mic: OFF
+            </button>
+          </div>
+          <div class="flex items-center gap-2 text-amber-900 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200">
+            <span>&#129472; <span id="statLifetimeCheese">0</span></span>
+            <span>�</span>
+            <span>&#127942; <span id="statLifetimeWins">0</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- TTS Sandbox Warning Banner (shown only if browser speechSynthesis is blocked/empty) -->
+  <div id="ttsWarningBanner" class="hidden max-w-3xl mx-auto px-3 pt-2">
+    <div class="bg-amber-100 border border-amber-400 text-amber-950 text-xs font-semibold rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+      <span>&#128263; Browser speech voices aren't active in this view. Open in Safari or Chrome and tap anywhere to enable read-aloud.</span>
+      <button id="dismissTtsWarn" type="button" class="font-extrabold px-2 py-1 text-amber-900">&#10005;</button>
+    </div>
+  </div>
+
+  <!-- Main Stage -->
+  <main class="max-w-3xl mx-auto px-3 pt-3 space-y-4">
+    <!-- Hero Character Card: Dressed-Up Molly Mouse + Cheese Platter -->
+    <section class="bg-white rounded-3xl border-2 border-amber-200 shadow-sm p-3 sm:p-4">
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+        <!-- SVG Mouse Stage -->
+        <div class="sm:col-span-5 flex flex-col items-center justify-center relative">
+          <div id="mouseStageWrap" class="w-48 h-48 sm:w-52 sm:h-52 flex items-center justify-center anim-float">
+            <svg id="mollySvg" viewBox="0 0 260 270" class="w-full h-full overflow-visible" aria-label="Molly Mouse character">
+              <!-- Ground Shadow -->
+              <ellipse cx="130" cy="252" rx="68" ry="10" fill="#FDE68A" opacity="0.75" />
+
+              <!-- Wagging Tail -->
+              <path class="mouse-tail" d="M 155 206 Q 212 200 222 162 Q 228 140 212 135" fill="none" stroke="#F472B6" stroke-width="7" stroke-linecap="round" />
+
+              <!-- Legs & Sneakers -->
+              <g id="mouseLegs">
+                <!-- Left Leg & Red Sneaker -->
+                <rect x="96" y="212" width="16" height="24" rx="7" fill="#94A3B8" />
+                <path d="M 80 234 Q 80 224 98 224 L 114 224 Q 118 224 118 236 L 118 242 L 78 242 Z" fill="#EF4444" stroke="#991B1B" stroke-width="2" />
+                <rect x="77" y="240" width="42" height="6" rx="3" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+                <line x1="92" y1="227" x2="98" y2="231" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+                <line x1="96" y1="225" x2="102" y2="229" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+
+                <!-- Right Leg & Red Sneaker -->
+                <rect x="148" y="212" width="16" height="24" rx="7" fill="#94A3B8" />
+                <path d="M 142 224 L 162 224 Q 180 224 180 234 L 182 242 L 142 242 Z" fill="#EF4444" stroke="#991B1B" stroke-width="2" />
+                <rect x="141" y="240" width="42" height="6" rx="3" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+                <line x1="158" y1="227" x2="164" y2="231" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+                <line x1="162" y1="225" x2="168" y2="229" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+              </g>
+
+              <!-- Blue Denim Shorts -->
+              <g id="mouseShorts">
+                <path d="M 86 184 L 174 184 L 178 216 L 136 216 L 130 204 L 124 216 L 82 216 Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="2.5" stroke-linejoin="round" />
+                <!-- Waistband & Brass Buttons -->
+                <rect x="85" y="182" width="90" height="10" rx="4" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="2" />
+                <circle cx="118" cy="187" r="2.5" fill="#FBBF24" />
+                <circle cx="142" cy="187" r="2.5" fill="#FBBF24" />
+                <line x1="130" y1="192" x2="130" y2="204" stroke="#1E3A8A" stroke-width="2" />
+              </g>
+
+              <!-- Expanding Round Fur Belly (grows outward & pops out under riding-up shirt) -->
+              <g id="mouseBellyGroup">
+                <ellipse id="bellyOuter" cx="130" cy="166" rx="44" ry="36" fill="#94A3B8" stroke="#475569" stroke-width="2.5" />
+                <ellipse id="bellyInner" cx="130" cy="169" rx="31" ry="26" fill="#FEF3C7" />
+                <!-- Cute Belly Button (becomes visible as shirt rides up!) -->
+                <path id="bellyButton" d="M 127 177 Q 130 180 133 177" fill="none" stroke="#D97706" stroke-width="2.2" stroke-linecap="round" opacity="0.2" />
+              </g>
+
+              <!-- Graphic T-Shirt (rides up higher over the belly as fullness increases) -->
+              <g id="mouseShirtGroup">
+                <!-- Left & Right Sleeves -->
+                <path d="M 92 126 L 68 142 L 77 156 L 96 144 Z" fill="#F43F5E" class="shirt-fill" stroke="#1E293B" stroke-width="2.2" stroke-linejoin="round" />
+                <path d="M 168 126 L 192 142 L 183 156 L 164 144 Z" fill="#F43F5E" class="shirt-fill" stroke="#1E293B" stroke-width="2.2" stroke-linejoin="round" />
+                <!-- Shirt Torso Path (dynamically updated in JS) -->
+                <path id="shirtTorso" d="M 92 124 L 168 124 L 175 184 Q 130 188 85 184 Z" fill="#F43F5E" class="shirt-fill" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round" />
+                <!-- Shirt Chest Emblem -->
+                <g id="shirtEmblem" transform="translate(130, 146)">
+                  <polygon points="-11,6 11,6 4,-8" fill="#FBBF24" stroke="#92400E" stroke-width="1.5" stroke-linejoin="round" />
+                  <circle cx="-1" cy="2" r="2" fill="#D97706" />
+                  <circle cx="4" cy="3" r="1.5" fill="#D97706" />
+                </g>
+              </g>
+
+              <!-- Side Paws / Arms -->
+              <g id="mouseArms">
+                <ellipse cx="70" cy="153" rx="9" ry="7" fill="#CBD5E1" stroke="#475569" stroke-width="2" />
+                <ellipse cx="190" cy="153" rx="9" ry="7" fill="#CBD5E1" stroke="#475569" stroke-width="2" />
+              </g>
+
+              <!-- Head, Big Mouse Ears, Pink Bow & Face -->
+              <g id="mouseHead">
+                <!-- Left Ear -->
+                <circle cx="84" cy="56" r="28" fill="#94A3B8" stroke="#475569" stroke-width="2.5" />
+                <circle cx="84" cy="56" r="18" fill="#FBCFE8" />
+                <!-- Right Ear -->
+                <circle cx="176" cy="56" r="28" fill="#94A3B8" stroke="#475569" stroke-width="2.5" />
+                <circle cx="176" cy="56" r="18" fill="#FBCFE8" />
+
+                <!-- Cute Bow on Left Ear -->
+                <g transform="translate(96, 36) rotate(-18)">
+                  <polygon points="0,0 -14,-9 -14,9" fill="#EC4899" stroke="#831843" stroke-width="1.8" stroke-linejoin="round" />
+                  <polygon points="0,0 14,-9 14,9" fill="#EC4899" stroke="#831843" stroke-width="1.8" stroke-linejoin="round" />
+                  <circle cx="0" cy="0" r="4.5" fill="#FBCFE8" stroke="#831843" stroke-width="1.8" />
+                </g>
+
+                <!-- Head Shape -->
+                <ellipse cx="130" cy="92" rx="44" ry="37" fill="#94A3B8" stroke="#475569" stroke-width="2.5" />
+                <!-- Muzzle / Cheeks (expand slightly when full) -->
+                <ellipse id="cheekLeft" cx="105" cy="103" rx="11" ry="8" fill="#F9A8D4" opacity="0.65" />
+                <ellipse id="cheekRight" cx="155" cy="103" rx="11" ry="8" fill="#F9A8D4" opacity="0.65" />
+
+                <!-- Eyes -->
+                <circle cx="114" cy="84" r="6.5" fill="#0F172A" />
+                <circle cx="116" cy="82" r="2.2" fill="#FFFFFF" />
+                <circle cx="146" cy="84" r="6.5" fill="#0F172A" />
+                <circle cx="148" cy="82" r="2.2" fill="#FFFFFF" />
+
+                <!-- Pink Nose -->
+                <ellipse cx="130" cy="98" rx="7" ry="5" fill="#F43F5E" />
+                <ellipse cx="128" cy="96.5" rx="2" ry="1.2" fill="#FFE4E6" />
+
+                <!-- Happy Smile -->
+                <path id="mouseMouth" d="M 118 107 Q 130 118 142 107" fill="none" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round" />
+
+                <!-- Whiskers -->
+                <line x1="74" y1="95" x2="98" y2="98" stroke="#475569" stroke-width="1.8" stroke-linecap="round" />
+                <line x1="76" y1="104" x2="98" y2="103" stroke="#475569" stroke-width="1.8" stroke-linecap="round" />
+                <line x1="162" y1="98" x2="186" y2="95" stroke="#475569" stroke-width="1.8" stroke-linecap="round" />
+                <line x1="162" y1="103" x2="184" y2="104" stroke="#475569" stroke-width="1.8" stroke-linecap="round" />
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Right Side: Speech Bubble, Outfit Switcher, Fullness Bar & Cheese Platter -->
+        <div class="sm:col-span-7 flex flex-col justify-between space-y-3">
+          <!-- Speech Bubble + Outfit Button -->
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex-1 bg-amber-50 border-2 border-amber-300 rounded-2xl px-3.5 py-2.5 shadow-xs">
+              <p id="mollySpeech" class="font-display font-semibold text-base sm:text-lg text-slate-800 leading-snug">
+                "Hi! Match or answer a word to feed me yummy Swiss cheese!"
+              </p>
+            </div>
+            <button id="cycleOutfitBtn" type="button" title="Change Molly's Outfit"
+              class="listen-btn-slot bg-pink-50 hover:bg-pink-100 active:scale-95 border-2 border-pink-300 rounded-2xl text-xl shadow-xs transition">
+              &#128085;
+            </button>
+          </div>
+
+          <!-- Belly Fullness Progress Meter -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs font-extrabold text-slate-600">
+              <span>Belly Fullness</span>
+              <span id="fullnessLabel" class="text-amber-700">0 / 6 Wedges (0%)</span>
+            </div>
+            <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden border border-slate-300 p-0.5">
+              <div id="fullnessBar" class="h-full bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Swiss Cheese Platter -->
+          <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-2.5">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Cheese Platter</span>
+              <button id="resetRoundBtn" type="button" class="text-xs font-bold text-slate-500 hover:text-amber-700 underline">
+                Reset Round
+              </button>
+            </div>
+            <div id="cheesePlatter" class="flex flex-wrap items-center gap-1.5 min-h-[34px]"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visual Feedback Banner -->
+    <div id="feedbackBanner" class="hidden rounded-2xl px-4 py-3 font-bold text-sm sm:text-base flex items-center justify-between gap-2 border-2 transition-all">
+      <span id="feedbackText"></span>
+      <span id="feedbackBadge" class="text-xs uppercase tracking-wider px-2 py-0.5 rounded-lg"></span>
+    </div>
+
+    <!-- Victory Screen Banner (when all wedges are eaten) -->
+    <section id="victoryCard" class="hidden bg-gradient-to-br from-amber-100 via-yellow-50 to-pink-100 border-4 border-amber-400 rounded-3xl p-5 text-center space-y-4 shadow-md">
+      <div class="text-5xl">&#129472;&#128045;&#127942;</div>
+      <h2 class="font-display font-bold text-2xl sm:text-3xl text-amber-900">
+        "Oof! My belly is SO full � I can't eat any more cheese! You Win, Molly!"
+      </h2>
+      <p class="text-sm sm:text-base font-semibold text-slate-700">
+        Every single vocabulary word was answered and Molly Mouse's t-shirt popped right over her full tummy!
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+        <button id="playAgainBtn" type="button"
+          class="bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-display font-bold text-lg px-6 py-3 rounded-2xl shadow">
+          &#128260; Play List Again
+        </button>
+        <button id="switchListAfterWinBtn" type="button"
+          class="bg-white hover:bg-slate-50 active:scale-95 text-slate-800 border-2 border-slate-300 font-bold text-base px-5 py-3 rounded-2xl">
+          &#128194; Choose Another List
+        </button>
+      </div>
+    </section>
+
+    <!-- MODE 1: Connect & Match Pairs -->
+    <section id="matchBoardSection" class="relative space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <p class="text-xs sm:text-sm font-bold text-slate-600">
+          Tap a <span class="text-amber-700">Word</span>, then tap its matching <span class="text-sky-700">Definition</span> (or tap &#128266; to listen first).
+        </p>
+      </div>
+
+      <div id="matchArena" class="relative">
+        <!-- SVG Connector Lines (Desktop two-column overlay behind cards) -->
+        <svg id="matchLinesSvg" class="hidden sm:block absolute inset-0 w-full h-full pointer-events-none z-0"></svg>
+
+        <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-10">
+          <!-- Left Column: Words -->
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-800 px-1">Vocabulary Words</h3>
+            <div id="matchWordsCol" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Right Column: Definitions -->
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-800 px-1">Definitions</h3>
+            <div id="matchDefsCol" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 2: Multiple Choice & Cloze -->
+    <section id="quizBoardSection" class="hidden space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <span id="quizProgressLabel" class="text-xs sm:text-sm font-extrabold text-slate-600">Question 1 of 6</span>
+        <button id="toggleClozeBtn" type="button"
+          class="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100">
+          Mode: Word &#8594; Definition
+        </button>
+      </div>
+
+      <!-- Prompt Card (Zero-Overlap Flex Layout) -->
+      <div id="quizPromptCard" class="bg-white border-2 border-amber-300 rounded-3xl p-4 sm:p-5 shadow-xs">
+        <div class="vocab-flex-card">
+          <div class="vocab-text-col space-y-1">
+            <span id="quizPromptTag" class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-lg">
+              Find the matching definition
+            </span>
+            <h2 id="quizPromptText" class="font-display font-bold text-2xl sm:text-3xl text-slate-900 leading-snug">
+              Photosynthesis
+            </h2>
+          </div>
+          <button id="quizPromptSpeakBtn" type="button" aria-label="Listen to prompt"
+            class="listen-btn-slot w-12 h-12 rounded-2xl bg-sky-100 hover:bg-sky-200 active:scale-95 text-sky-900 border-2 border-sky-300 text-xl shadow-xs transition">
+            &#128266;
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Multiple Choice Options -->
+      <div id="quizOptionsList" class="space-y-2.5"></div>
+    </section>
+  </main>
+
+  <!-- Fixed Thumb-Friendly Microphone Voice Dock -->
+  <div class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg px-3 pt-2.5"
+       style="padding-bottom: calc(10px + env(safe-area-inset-bottom, 8px));">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2.5">
+      <button id="micActionBtn" type="button"
+        class="flex-shrink-0 inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-display font-bold text-base px-4 py-3 rounded-2xl shadow transition">
+        <span id="micIcon" class="text-xl">&#127908;</span>
+        <span id="micBtnLabel">Speak Answer</span>
+      </button>
+
+      <!-- Live 5-Bar Audio Visualizer + Transcript Pill -->
+      <div class="flex-1 min-w-0 bg-slate-100 border border-slate-300 rounded-2xl px-3 py-2 flex items-center gap-2.5">
+        <div id="voiceBars" class="flex items-end gap-1 h-5 flex-shrink-0" aria-hidden="true">
+          <span class="w-1 bg-slate-400 rounded-full transition-all duration-75" style="height: 25%"></span>
+          <span class="w-1 bg-slate-400 rounded-full transition-all duration-75" style="height: 45%"></span>
+          <span class="w-1 bg-slate-400 rounded-full transition-all duration-75" style="height: 30%"></span>
+          <span class="w-1 bg-slate-400 rounded-full transition-all duration-75" style="height: 55%"></span>
+          <span class="w-1 bg-slate-400 rounded-full transition-all duration-75" style="height: 25%"></span>
+        </div>
+        <p id="micTranscriptText" class="text-xs sm:text-sm font-bold text-slate-600 truncate">
+          Tap mic & say a word or A, B, C, D
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 1: My Vocab Lists Library -->
+  <div id="libraryModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="font-display font-bold text-xl text-slate-900">&#128194; My Vocab Lists</h2>
+          <p class="text-xs font-semibold text-slate-500">All lists & cheese progress save automatically</p>
+        </div>
+        <button id="closeLibraryBtn" type="button" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-700">&#10005;</button>
+      </div>
+
+      <div id="libraryListContainer" class="p-4 overflow-y-auto space-y-3 flex-1"></div>
+
+      <div class="px-4 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button id="exportBackupBtn" type="button"
+            class="text-xs font-extrabold px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700">
+            &#11015;&#65039; Export Backup (.json)
+          </button>
+          <label class="text-xs font-extrabold px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 cursor-pointer">
+            &#11014;&#65039; Restore (.json)
+            <input id="importBackupInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+        <button id="libraryNewListBtn" type="button"
+          class="text-xs font-extrabold px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white">
+          &#10133; Import New List
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Import / Edit Vocabulary Deck -->
+  <div id="importModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <h2 id="editorModalTitle" class="font-display font-bold text-xl text-slate-900">&#10133; Import Vocabulary List</h2>
+        <button id="closeImportBtn" type="button" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-700">&#10005;</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4 flex-1">
+        <!-- Deck Name -->
+        <div>
+          <label for="deckTitleInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1">List Name</label>
+          <input id="deckTitleInput" type="text" placeholder="e.g., Week 12 Science Words"
+            class="w-full border-2 border-slate-300 focus:border-amber-500 rounded-xl px-3.5 py-2.5 font-bold text-slate-900 focus:outline-none" />
+        </div>
+
+        <!-- Photo OCR & Paste Parser -->
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-amber-900">&#128248; Snap Worksheet Photo or Paste Text</span>
+            <label class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs px-3 py-2 rounded-xl cursor-pointer shadow-xs">
+              <span>&#128247; Scan Photo (OCR)</span>
+              <input id="ocrImageInput" type="file" accept="image/*" capture="environment" class="hidden" />
+            </label>
+          </div>
+          <p id="ocrStatusText" class="hidden text-xs font-bold text-sky-800 bg-sky-100 px-3 py-1.5 rounded-lg"></p>
+          <textarea id="rawPasteInput" rows="3" placeholder="Paste lines like:&#10;Gravity - The force that pulls objects toward Earth&#10;Orbit: The curved path of a planet around a star"
+            class="w-full border border-amber-300 bg-white rounded-xl p-2.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-amber-500"></textarea>
+          <button id="parseTextBtn" type="button"
+            class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm py-2 rounded-xl">
+            &#10024; Auto-Extract Words & Definitions Below
+          </button>
+        </div>
+
+        <!-- Editable Word Pairs List -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Review & Edit Pairs</span>
+            <button id="addEmptyPairBtn" type="button" class="text-xs font-extrabold text-amber-700 hover:underline">+ Add Row</button>
+          </div>
+          <div id="editorPairsContainer" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div class="px-4 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2">
+        <button id="cancelImportBtn" type="button" class="px-4 py-2.5 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-200">Cancel</button>
+        <button id="saveDeckBtn" type="button" class="px-5 py-2.5 rounded-xl font-display font-bold text-base bg-emerald-600 hover:bg-emerald-700 text-white shadow">
+          &#128190; Save & Play List
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'molly_mouse_v2_state';
+
+      const OUTFITS = [
+        { name: 'Coral Tee', shirt: '#F43F5E', stroke: '#881337', emblem: 'cheese' },
+        { name: 'Mint Star', shirt: '#10B981', stroke: '#065F46', emblem: 'star' },
+        { name: 'Purple Heart', shirt: '#8B5CF6', stroke: '#4C1D95', emblem: 'heart' },
+        { name: 'Sunny Polka', shirt: '#F59E0B', stroke: '#78350F', emblem: 'polka' }
+      ];
+
+      const DEFAULT_DECKS = [
+        {
+          id: 'deck_science_1',
+          title: 'Science & Nature',
+          updatedAt: Date.now(),
+          words: [
+            { id: 'w1', word: 'Photosynthesis', definition: 'How green plants use sunlight to make their own food', masteryScore: 0, correctCount: 0, missedCount: 0 },
+            { id: 'w2', word: 'Habitat', definition: 'The natural home or environment of an animal or plant', masteryScore: 0, correctCount: 0, missedCount: 0 },
+            { id: 'w3', word: 'Evaporation', definition: 'When liquid water warms up and turns into invisible gas', masteryScore: 0, correctCount: 0, missedCount: 0 },
+            { id: 'w4', word: 'Herbivore', definition: 'An animal that eats only plants, leaves, and fruits', masteryScore: 0, correctCount: 0, missedCount: 0 },
+            { id: 'w5', word: 'Gravity', definition: 'The invisible force that pulls objects down toward Earth', masteryScore: 0, correctCount: 0, missedCount: 0 },
+            { id: 'w6', word: 'Camouflage', definition: 'Colors or patterns that help an animal blend in and hide', masteryScore: 0, correctCount: 0, missedCount: 0 }
+          ]
+        },
+        {
+          id: 'deck_everyday_2',
+          title: 'Super Story Words',
+          updatedAt: Date.now() - 3600000,
+          words: [
+            { id: 'e1', word: 'Curious', definition: 'Eager to learn, explore, or find out something new', masteryScore: 0, correctCount: 0, missedCount: 0 },
+            { id: 'e2', word: 'Enormous', definition: 'Very big in size, amount, or scale', masteryScore: 0, correctCount: 0, missedCount: 0 },
+            { id: 'e3', word: 'Cautious', definition: 'Careful to avoid danger or mistakes', masteryScore: 0, correctCount: 0, missedCount: 0 },
+            { id: 'e4', word: 'Generous', definition: 'Happy to share and give freely to others', masteryScore: 0, correctCount: 0, missedCount: 0 },
+            { id: 'e5', word: 'Discover', definition: 'To find something for the first time', masteryScore: 0, correctCount: 0, missedCount: 0 },
+            { id: 'e6', word: 'Brilliant', definition: 'Very bright, shining, or super clever', masteryScore: 0, correctCount: 0, missedCount: 0 }
+          ]
+        }
+      ];
+
+      let state = {
+        decks: [],
+        activeDeckId: 'deck_science_1',
+        mode: 'match', // 'match' | 'quiz'
+        clozeMode: false,
+        ttsRate: 1.0,
+        autoRead: false,
+        autoMic: false,
+        outfitIdx: 0,
+        stats: { lifetimeCheese: 0, lifetimeWins: 0 },
+        sessions: {} // deckId -> { mode, totalWedges, eatenWedges, matchedIds, matchLeftIds, matchRightIds, quizQueueIds, quizIndex, missedOnly }
+      };
+
+      // Transient UI state
+      let selectedLeftId = null;
+      let selectedRightId = null;
+      let currentQuizOptions = [];
+      let quizLocked = false;
+      let editingDeckId = null;
+      let pendingDeleteDeckId = null;
+
+      // Audio / Speech state
+      let voicesLoaded = false;
+      let ttsUnlocked = false;
+      let isListening = false;
+      let recognition = null;
+      let audioCtx = null;
+      let micStream = null;
+      let micAnimFrame = null;
+
+      // ---------- Persistence ----------
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.decks) && parsed.decks.length > 0) {
+              state = { ...state, ...parsed };
+            } else {
+              state.decks = JSON.parse(JSON.stringify(DEFAULT_DECKS));
+            }
+          } else {
+            state.decks = JSON.parse(JSON.stringify(DEFAULT_DECKS));
+          }
+        } catch (e) {
+          state.decks = JSON.parse(JSON.stringify(DEFAULT_DECKS));
+        }
+        if (!state.decks.some(d => d.id === state.activeDeckId)) {
+          state.activeDeckId = state.decks[0].id;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.warn('Storage save skipped:', e);
+        }
+      }
+
+      function getActiveDeck() {
+        return state.decks.find(d => d.id === state.activeDeckId) || state.decks[0];
+      }
+
+      function shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function ensureSession(deck, forceReset = false, missedOnly = false) {
+        let sess = state.sessions[deck.id];
+        let pool = deck.words;
+        if (missedOnly) {
+          const missed = deck.words.filter(w => (w.missedCount || 0) > (w.correctCount || 0) || (w.masteryScore || 0) < 0);
+          if (missed.length >= 2) pool = missed;
+        }
+
+        if (!sess || forceReset || !Array.isArray(sess.matchLeftIds) || sess.matchLeftIds.length === 0) {
+          // Mastery-weighted order: lower mastery appears earlier
+          const weighted = [...pool].sort((a, b) => (a.masteryScore || 0) - (b.masteryScore || 0) + (Math.random() - 0.5));
+          const ids = weighted.map(w => w.id);
+          sess = {
+            totalWedges: ids.length,
+            eatenWedges: 0,
+            matchedIds: [],
+            matchLeftIds: shuffle(ids),
+            matchRightIds: shuffle(ids),
+            quizQueueIds: ids,
+            quizIndex: 0,
+            missedOnly: !!missedOnly
+          };
+          state.sessions[deck.id] = sess;
+          saveState();
+        }
+        return sess;
+      }
+
+      // ---------- Haptics & Visual Feedback ----------
+      function triggerHaptic(pattern) {
+        if (navigator.vibrate) {
+          try { navigator.vibrate(pattern); } catch (_) {}
+        }
+      }
+
+      function showBanner(msg, type = 'success') {
+        const el = document.getElementById('feedbackBanner');
+        const txt = document.getElementById('feedbackText');
+        const badge = document.getElementById('feedbackBadge');
+        el.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-400', 'text-emerald-950', 'bg-rose-50', 'border-rose-400', 'text-rose-950', 'bg-sky-50', 'border-sky-400', 'text-sky-950');
+        badge.classList.remove('bg-emerald-200', 'text-emerald-900', 'bg-rose-200', 'text-rose-900', 'bg-sky-200', 'text-sky-900');
+
+        if (type === 'success') {
+          el.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-950');
+          badge.classList.add('bg-emerald-200', 'text-emerald-900');
+          badge.textContent = 'Yum! +1 Cheese';
+        } else if (type === 'error') {
+          el.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-950');
+          badge.classList.add('bg-rose-200', 'text-rose-900');
+          badge.textContent = 'Try Again';
+        } else {
+          el.classList.add('bg-sky-50', 'border-sky-400', 'text-sky-950');
+          badge.classList.add('bg-sky-200', 'text-sky-900');
+          badge.textContent = 'Listening';
+        }
+        txt.textContent = msg;
+      }
+
+      function hideBanner() {
+        document.getElementById('feedbackBanner').classList.add('hidden');
+      }
+
+      function spawnConfetti() {
+        const colors = ['#F59E0B', '#EC4899', '#10B981', '#3B82F6', '#8B5CF6'];
+        for (let i = 0; i < 42; i++) {
+          const piece = document.createElement('div');
+          piece.className = 'confetti-piece';
+          piece.style.left = Math.random() * 100 + 'vw';
+          piece.style.top = '-12px';
+          piece.style.backgroundColor = colors[i % colors.length];
+          piece.style.animationDelay = (Math.random() * 0.6) + 's';
+          document.body.appendChild(piece);
+          setTimeout(() => piece.remove(), 3100);
+        }
+      }
+
+      // ---------- Text-to-Speech (Hardened for iPadOS & Android) ----------
+      function initSpeechVoices() {
+        if (!('speechSynthesis' in window)) return;
+        const load = () => {
+          const v = window.speechSynthesis.getVoices();
+          if (v && v.length > 0) {
+            voicesLoaded = true;
+            document.getElementById('ttsWarningBanner').classList.add('hidden');
+          }
+        };
+        load();
+        window.speechSynthesis.onvoiceschanged = load;
+      }
+
+      function unlockSpeechOnFirstGesture() {
+        if (ttsUnlocked || !('speechSynthesis' in window)) return;
+        try {
+          const u = new SpeechSynthesisUtterance('');
+          u.volume = 0;
+          window.speechSynthesis.speak(u);
+          ttsUnlocked = true;
+        } catch (_) {}
+      }
+
+      document.addEventListener('pointerdown', unlockSpeechOnFirstGesture, { once: true });
+
+      function speakText(text, triggerBtn = null) {
+        if (!text || isListening) return;
+        if (!('speechSynthesis' in window)) {
+          document.getElementById('ttsWarningBanner').classList.remove('hidden');
+          return;
+        }
+
+        document.querySelectorAll('.is-speaking').forEach(el => el.classList.remove('is-speaking'));
+        try {
+          window.speechSynthesis.cancel();
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+
+          const utter = new SpeechSynthesisUtterance(text);
+          const voices = window.speechSynthesis.getVoices();
+          const preferred = voices.find(v => /en(-|_)US/i.test(v.lang) && /Samantha|Google|Natural|Female/i.test(v.name))
+            || voices.find(v => /^en/i.test(v.lang));
+          if (preferred) utter.voice = preferred;
+          utter.lang = 'en-US';
+          utter.rate = state.ttsRate;
+          utter.pitch = 1.05;
+
+          if (triggerBtn) {
+            triggerBtn.classList.add('is-speaking');
+            utter.onend = () => triggerBtn.classList.remove('is-speaking');
+            utter.onerror = () => triggerBtn.classList.remove('is-speaking');
+          }
+
+          window.speechSynthesis.speak(utter);
+
+          setTimeout(() => {
+            if (!voicesLoaded && window.speechSynthesis.getVoices().length === 0) {
+              document.getElementById('ttsWarningBanner').classList.remove('hidden');
+            }
+          }, 500);
+        } catch (err) {
+          document.getElementById('ttsWarningBanner').classList.remove('hidden');
+        }
+      }
+
+      // ---------- Molly Mouse Character & Outfit Rendering ----------
+      function applyOutfitTheme() {
+        const outfit = OUTFITS[state.outfitIdx % OUTFITS.length];
+        document.querySelectorAll('.shirt-fill').forEach(el => {
+          el.setAttribute('fill', outfit.shirt);
+          el.setAttribute('stroke', outfit.stroke);
+        });
+        const emblem = document.getElementById('shirtEmblem');
+        if (outfit.emblem === 'cheese') {
+          emblem.innerHTML = `<polygon points="-11,6 11,6 4,-8" fill="#FBBF24" stroke="#92400E" stroke-width="1.5" stroke-linejoin="round" /><circle cx="-1" cy="2" r="2" fill="#D97706" /><circle cx="4" cy="3" r="1.5" fill="#D97706" />`;
+        } else if (outfit.emblem === 'star') {
+          emblem.innerHTML = `<polygon points="0,-10 3,-3 10,-3 4,2 6,9 0,5 -6,9 -4,2 -10,-3 -3,-3" fill="#FDE047" stroke="#854D0E" stroke-width="1.4" />`;
+        } else if (outfit.emblem === 'heart') {
+          emblem.innerHTML = `<path d="M 0 8 C -12 0 -12 -10 0 -4 C 12 -10 12 0 0 8 Z" fill="#F472B6" stroke="#831843" stroke-width="1.4" />`;
+        } else {
+          emblem.innerHTML = `<circle cx="-7" cy="-3" r="3" fill="#FFFFFF" /><circle cx="7" cy="-2" r="3" fill="#FFFFFF" /><circle cx="0" cy="5" r="3" fill="#FFFFFF" />`;
+        }
+      }
+
+      function updateMollyCharacter(eaten, total, animateEat = false) {
+        const ratio = total > 0 ? Math.min(1, Math.max(0, eaten / total)) : 0;
+        const pct = Math.round(ratio * 100);
+
+        document.getElementById('fullnessLabel').textContent = `${eaten} / ${total} Wedges (${pct}%)`;
+        document.getElementById('fullnessBar').style.width = `${pct}%`;
+
+        // Belly expands outward & downward while t-shirt rides higher up!
+        const bellyRx = 44 + ratio * 25;   // 44 -> 69
+        const bellyRy = 36 + ratio * 16;   // 36 -> 52
+        const bellyCy = 166 + ratio * 6;   // 166 -> 172
+
+        const bellyOuter = document.getElementById('bellyOuter');
+        const bellyInner = document.getElementById('bellyInner');
+        const bellyBtn = document.getElementById('bellyButton');
+
+        bellyOuter.setAttribute('rx', bellyRx.toFixed(1));
+        bellyOuter.setAttribute('ry', bellyRy.toFixed(1));
+        bellyOuter.setAttribute('cy', bellyCy.toFixed(1));
+
+        bellyInner.setAttribute('rx', (bellyRx * 0.72).toFixed(1));
+        bellyInner.setAttribute('ry', (bellyRy * 0.72).toFixed(1));
+        bellyInner.setAttribute('cy', (bellyCy + 3).toFixed(1));
+
+        bellyBtn.setAttribute('opacity', ratio > 0.25 ? Math.min(1, (ratio - 0.2) * 1.3).toFixed(2) : '0.15');
+        bellyBtn.setAttribute('transform', `translate(0, ${(ratio * 8).toFixed(1)})`);
+
+        // Shirt hem rises from y=184 up to y=151 and arches upward over the round belly
+        const hemSideY = 184 - ratio * 28;      // 184 -> 156
+        const hemArchY = 188 - ratio * 42;      // 188 -> 146
+        const hemHalfW = 43 + ratio * 18;       // 43 -> 61
+        const shirtPath = `M 92 124 L 168 124 L ${(130 + hemHalfW).toFixed(1)} ${hemSideY.toFixed(1)} Q 130 ${hemArchY.toFixed(1)} ${(130 - hemHalfW).toFixed(1)} ${hemSideY.toFixed(1)} Z`;
+        document.getElementById('shirtTorso').setAttribute('d', shirtPath);
+
+        // Cheeks puff slightly
+        document.getElementById('cheekLeft').setAttribute('rx', (11 + ratio * 4).toFixed(1));
+        document.getElementById('cheekRight').setAttribute('rx', (11 + ratio * 4).toFixed(1));
+
+        // Speech updates
+        const speechEl = document.getElementById('mollySpeech');
+        if (eaten === 0) {
+          speechEl.textContent = `"Hi! Answer a word to feed me yummy Swiss cheese!"`;
+        } else if (eaten < total) {
+          const left = total - eaten;
+          speechEl.textContent = left === 1
+            ? `"Mmmm! My shirt is getting tight � just 1 more cheese wedge!"`
+            : `"Yummy! My belly is growing! ${left} cheese wedges left!"`;
+        } else {
+          speechEl.textContent = `"Oof! I can't eat any more cheese! Molly Wins!"`;
+        }
+
+        // Render Cheese Platter
+        const platter = document.getElementById('cheesePlatter');
+        platter.innerHTML = '';
+        for (let i = 0; i < total; i++) {
+          const isEaten = i < eaten;
+          const chip = document.createElement('span');
+          chip.className = isEaten
+            ? 'inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slate-100 border border-dashed border-slate-300 text-slate-400 text-xs font-bold'
+            : 'inline-flex items-center justify-center w-8 h-8 rounded-xl bg-amber-200 border border-amber-400 text-lg shadow-2xs transition-transform';
+          chip.textContent = isEaten ? '&#10003;' : '&#129472;';
+          chip.title = isEaten ? 'Eaten!' : 'Cheese wedge waiting';
+          platter.appendChild(chip);
+        }
+
+        if (animateEat) {
+          const wrap = document.getElementById('mouseStageWrap');
+          wrap.classList.remove('anim-bounce');
+          void wrap.offsetWidth;
+          wrap.classList.add('anim-bounce');
+        }
+      }
+
+      // ---------- Game Logic: Reward & Victory ----------
+      function handleCorrectAnswer(wordObj, customMessage) {
+        const deck = getActiveDeck();
+        const sess = ensureSession(deck);
+
+        wordObj.masteryScore = (wordObj.masteryScore || 0) + 1;
+        wordObj.correctCount = (wordObj.correctCount || 0) + 1;
+        deck.updatedAt = Date.now();
+
+        sess.eatenWedges = Math.min(sess.totalWedges, sess.eatenWedges + 1);
+        state.stats.lifetimeCheese += 1;
+
+        triggerHaptic([45, 40, 80]);
+        showBanner(customMessage || `Awesome! "${wordObj.word}" fed Molly Mouse a slice of cheese!`, 'success');
+
+        const isFullWin = sess.eatenWedges >= sess.totalWedges;
+        if (isFullWin) {
+          state.stats.lifetimeWins += 1;
+          updateMollyCharacter(sess.eatenWedges, sess.totalWedges, true);
+          document.getElementById('victoryCard').classList.remove('hidden');
+          spawnConfetti();
+          speakText("I can't eat any more cheese! You win!");
+        } else {
+          document.getElementById('victoryCard').classList.add('hidden');
+          updateMollyCharacter(sess.eatenWedges, sess.totalWedges, true);
+        }
+
+        saveState();
+        updateStatsDisplay();
+      }
+
+      function handleWrongAnswer(wordObj, hintMsg) {
+        if (wordObj) {
+          wordObj.masteryScore = Math.max(-3, (wordObj.masteryScore || 0) - 1);
+          wordObj.missedCount = (wordObj.missedCount || 0) + 1;
+          saveState();
+        }
+        triggerHaptic([90, 50, 90]);
+        showBanner(hintMsg || 'Not quite � tap &#128266; to listen and try again!', 'error');
+      }
+
+      // ---------- MODE 1: Connect & Match Pairs ----------
+      function renderMatchBoard() {
+        const deck = getActiveDeck();
+        const sess = ensureSession(deck);
+        const wordsCol = document.getElementById('matchWordsCol');
+        const defsCol = document.getElementById('matchDefsCol');
+        wordsCol.innerHTML = '';
+        defsCol.innerHTML = '';
+
+        const wordMap = new Map(deck.words.map(w => [w.id, w]));
+
+        sess.matchLeftIds.forEach(id => {
+          const item = wordMap.get(id);
+          if (!item) return;
+          const isMatched = sess.matchedIds.includes(id);
+          const isSelected = selectedLeftId === id;
+
+          const card = document.createElement('div');
+          card.dataset.wordId = id;
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', isMatched ? '-1' : '0');
+          card.className = `vocab-flex-card rounded-2xl border-2 px-3.5 py-2.5 transition cursor-pointer select-none ${
+            isMatched
+              ? 'bg-emerald-50 border-emerald-300 text-emerald-900 opacity-75'
+              : isSelected
+                ? 'bg-amber-100 border-amber-500 ring-2 ring-amber-300 shadow-sm'
+                : 'bg-white border-slate-200 hover:border-amber-400 shadow-2xs'
+          }`;
+
+          const textCol = document.createElement('div');
+          textCol.className = 'vocab-text-col';
+          textCol.innerHTML = `<span class="font-display font-bold text-base sm:text-lg leading-snug">${escapeHtml(item.word)}</span>${isMatched ? ' <span class="text-xs font-extrabold text-emerald-700">&#10003; Matched</span>' : ''}`;
+
+          const speakBtn = document.createElement('button');
+          speakBtn.type = 'button';
+          speakBtn.className = 'listen-btn-slot w-11 h-11 rounded-xl bg-sky-50 hover:bg-sky-100 active:scale-95 text-sky-800 border border-sky-200 text-lg';
+          speakBtn.setAttribute('aria-label', `Listen to ${item.word}`);
+          speakBtn.textContent = '&#128266;';
+          speakBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            speakText(item.word, speakBtn);
+          });
+
+          card.appendChild(textCol);
+          card.appendChild(speakBtn);
+
+          if (!isMatched) {
+            card.addEventListener('click', () => {
+              selectedLeftId = (selectedLeftId === id) ? null : id;
+              if (state.autoRead && selectedLeftId) speakText(item.word, speakBtn);
+              renderMatchBoard();
+              evaluateMatchAttempt();
+            });
+          }
+
+          wordsCol.appendChild(card);
+        });
+
+        sess.matchRightIds.forEach(id => {
+          const item = wordMap.get(id);
+          if (!item) return;
+          const isMatched = sess.matchedIds.includes(id);
+          const isSelected = selectedRightId === id;
+
+          const card = document.createElement('div');
+          card.dataset.defId = id;
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', isMatched ? '-1' : '0');
+          card.className = `vocab-flex-card rounded-2xl border-2 px-3.5 py-2.5 transition cursor-pointer select-none ${
+            isMatched
+              ? 'bg-emerald-50 border-emerald-300 text-emerald-900 opacity-75'
+              : isSelected
+                ? 'bg-sky-100 border-sky-500 ring-2 ring-sky-300 shadow-sm'
+                : 'bg-white border-slate-200 hover:border-sky-400 shadow-2xs'
+          }`;
+
+          const textCol = document.createElement('div');
+          textCol.className = 'vocab-text-col';
+          textCol.innerHTML = `<p class="text-xs sm:text-sm font-semibold leading-snug text-slate-800">${escapeHtml(item.definition)}</p>`;
+
+          const speakBtn = document.createElement('button');
+          speakBtn.type = 'button';
+          speakBtn.className = 'listen-btn-slot w-11 h-11 rounded-xl bg-sky-50 hover:bg-sky-100 active:scale-95 text-sky-800 border border-sky-200 text-lg';
+          speakBtn.setAttribute('aria-label', `Listen to definition`);
+          speakBtn.textContent = '&#128266;';
+          speakBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            speakText(item.definition, speakBtn);
+          });
+
+          card.appendChild(textCol);
+          card.appendChild(speakBtn);
+
+          if (!isMatched) {
+            card.addEventListener('click', () => {
+              selectedRightId = (selectedRightId === id) ? null : id;
+              if (state.autoRead && selectedRightId) speakText(item.definition, speakBtn);
+              renderMatchBoard();
+              evaluateMatchAttempt();
+            });
+          }
+
+          defsCol.appendChild(card);
+        });
+
+        requestAnimationFrame(drawMatchLines);
+      }
+
+      function evaluateMatchAttempt() {
+        if (!selectedLeftId || !selectedRightId) return;
+        const deck = getActiveDeck();
+        const sess = ensureSession(deck);
+        const leftWord = deck.words.find(w => w.id === selectedLeftId);
+
+        if (selectedLeftId === selectedRightId) {
+          sess.matchedIds.push(selectedLeftId);
+          selectedLeftId = null;
+          selectedRightId = null;
+          handleCorrectAnswer(leftWord, `Great match! "${leftWord.word}" = +1 cheese!`);
+          renderMatchBoard();
+        } else {
+          const badLeft = document.querySelector(`[data-word-id="${selectedLeftId}"]`);
+          const badRight = document.querySelector(`[data-def-id="${selectedRightId}"]`);
+          if (badLeft) badLeft.classList.add('anim-shake', 'border-rose-500');
+          if (badRight) badRight.classList.add('anim-shake', 'border-rose-500');
+          handleWrongAnswer(leftWord, `Oops! "${leftWord.word}" doesn't match that definition.`);
+          selectedLeftId = null;
+          selectedRightId = null;
+          setTimeout(renderMatchBoard, 450);
+        }
+      }
+
+      function drawMatchLines() {
+        const svg = document.getElementById('matchLinesSvg');
+        const arena = document.getElementById('matchArena');
+        if (!svg || !arena || window.innerWidth < 640) return;
+        svg.innerHTML = '';
+        const arenaRect = arena.getBoundingClientRect();
+        const deck = getActiveDeck();
+        const sess = ensureSession(deck);
+
+        sess.matchedIds.forEach(id => {
+          const leftEl = arena.querySelector(`[data-word-id="${id}"]`);
+          const rightEl = arena.querySelector(`[data-def-id="${id}"]`);
+          if (!leftEl || !rightEl) return;
+          const lRect = leftEl.getBoundingClientRect();
+          const rRect = rightEl.getBoundingClientRect();
+          const x1 = lRect.right - arenaRect.left;
+          const y1 = lRect.top + lRect.height / 2 - arenaRect.top;
+          const x2 = rRect.left - arenaRect.left;
+          const y2 = rRect.top + rRect.height / 2 - arenaRect.top;
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          const midX = (x1 + x2) / 2;
+          path.setAttribute('d', `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`);
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke', '#10B981');
+          path.setAttribute('stroke-width', '3.5');
+          path.setAttribute('stroke-linecap', 'round');
+          svg.appendChild(path);
+        });
+      }
+
+      window.addEventListener('resize', drawMatchLines);
+
+      // ---------- MODE 2: Multiple Choice & Cloze ----------
+      function getCurrentQuizWord() {
+        const deck = getActiveDeck();
+        const sess = ensureSession(deck);
+        const idx = Math.min(sess.quizIndex, sess.quizQueueIds.length - 1);
+        const targetId = sess.quizQueueIds[idx];
+        return deck.words.find(w => w.id === targetId) || deck.words[0];
+      }
+
+      function renderQuizBoard() {
+        const deck = getActiveDeck();
+        const sess = ensureSession(deck);
+        quizLocked = false;
+
+        const total = sess.quizQueueIds.length;
+        const currentNum = Math.min(sess.quizIndex + 1, total);
+        document.getElementById('quizProgressLabel').textContent = `Question ${currentNum} of ${total}`;
+        document.getElementById('toggleClozeBtn').textContent = state.clozeMode
+          ? 'Mode: Cloze (Fill Word)'
+          : 'Mode: Word &#8594; Definition';
+
+        const target = getCurrentQuizWord();
+        const promptTag = document.getElementById('quizPromptTag');
+        const promptText = document.getElementById('quizPromptText');
+        const promptSpeakBtn = document.getElementById('quizPromptSpeakBtn');
+
+        if (state.clozeMode) {
+          promptTag.textContent = 'Which word matches this definition?';
+          promptText.textContent = target.definition;
+          promptText.className = 'font-bold text-lg sm:text-xl text-slate-900 leading-snug';
+          promptSpeakBtn.onclick = () => speakText(target.definition, promptSpeakBtn);
+        } else {
+          promptTag.textContent = 'Find the matching definition';
+          promptText.textContent = target.word;
+          promptText.className = 'font-display font-bold text-2xl sm:text-3xl text-slate-900 leading-snug';
+          promptSpeakBtn.onclick = () => speakText(target.word, promptSpeakBtn);
+        }
+
+        // Build 4 options (target + up to 3 distractors)
+        const others = shuffle(deck.words.filter(w => w.id !== target.id)).slice(0, 3);
+        currentQuizOptions = shuffle([target, ...others]);
+
+        const list = document.getElementById('quizOptionsList');
+        list.innerHTML = '';
+        const letters = ['A', 'B', 'C', 'D'];
+
+        currentQuizOptions.forEach((opt, idx) => {
+          const letter = letters[idx];
+          const labelText = state.clozeMode ? opt.word : opt.definition;
+
+          const row = document.createElement('div');
+          row.dataset.optIdx = idx;
+          row.setAttribute('role', 'button');
+          row.setAttribute('tabindex', '0');
+          row.className = 'vocab-flex-card bg-white hover:bg-amber-50/60 border-2 border-slate-200 hover:border-amber-400 rounded-2xl px-3.5 py-3 shadow-2xs transition cursor-pointer select-none';
+
+          const textCol = document.createElement('div');
+          textCol.className = 'vocab-text-col flex items-center gap-2.5';
+          textCol.innerHTML = `
+            <span class="flex-shrink-0 w-8 h-8 rounded-xl bg-amber-100 text-amber-900 font-display font-bold text-sm flex items-center justify-center border border-amber-300">${letter}</span>
+            <span class="${state.clozeMode ? 'font-display font-bold text-lg text-slate-900' : 'font-semibold text-sm sm:text-base text-slate-800 leading-snug'}">${escapeHtml(labelText)}</span>
+          `;
+
+          const speakBtn = document.createElement('button');
+          speakBtn.type = 'button';
+          speakBtn.className = 'listen-btn-slot w-11 h-11 rounded-xl bg-sky-50 hover:bg-sky-100 active:scale-95 text-sky-800 border border-sky-200 text-lg';
+          speakBtn.setAttribute('aria-label', `Listen to option ${letter}`);
+          speakBtn.textContent = '&#128266;';
+          speakBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            speakText(labelText, speakBtn);
+          });
+
+          row.appendChild(textCol);
+          row.appendChild(speakBtn);
+
+          row.addEventListener('click', () => submitQuizChoice(idx));
+          list.appendChild(row);
+        });
+
+        if (state.autoRead) {
+          setTimeout(() => speakText(state.clozeMode ? target.definition : target.word, promptSpeakBtn), 250);
+        }
+        if (state.autoMic && sess.eatenWedges < sess.totalWedges) {
+          setTimeout(() => startVoiceRecognition(), 450);
+        }
+      }
+
+      function submitQuizChoice(idx) {
+        if (quizLocked) return;
+        const deck = getActiveDeck();
+        const sess = ensureSession(deck);
+        const target = getCurrentQuizWord();
+        const chosen = currentQuizOptions[idx];
+        if (!chosen) return;
+
+        const rowEl = document.querySelector(`[data-opt-idx="${idx}"]`);
+
+        if (chosen.id === target.id) {
+          quizLocked = true;
+          if (rowEl) {
+            rowEl.classList.remove('border-slate-200', 'bg-white');
+            rowEl.classList.add('border-emerald-500', 'bg-emerald-50');
+          }
+          handleCorrectAnswer(target, `Correct! "${target.word}" gives Molly Mouse a cheese wedge!`);
+
+          if (sess.eatenWedges < sess.totalWedges) {
+            sess.quizIndex = (sess.quizIndex + 1) % sess.quizQueueIds.length;
+            saveState();
+            setTimeout(renderQuizBoard, 850);
+          }
+        } else {
+          if (rowEl) {
+            rowEl.classList.remove('anim-shake');
+            void rowEl.offsetWidth;
+            rowEl.classList.add('anim-shake', 'border-rose-500', 'bg-rose-50');
+          }
+          handleWrongAnswer(target, `Not quite! Tap &#128266; to hear the clue or choices again.`);
+        }
+      }
+
+      // ---------- Microphone Speech Recognition + Live Visualizer ----------
+      function levenshtein(a, b) {
+        const dp = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
+        for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+        for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+        for (let i = 1; i <= a.length; i++) {
+          for (let j = 1; j <= b.length; j++) {
+            dp[i][j] = Math.min(
+              dp[i - 1][j] + 1,
+              dp[i][j - 1] + 1,
+              dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+            );
+          }
+        }
+        return dp[a.length][b.length];
+      }
+
+      function normalizeSpeech(str) {
+        return (str || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+      }
+
+      function isFuzzyWordMatch(spoken, targetWord) {
+        const s = normalizeSpeech(spoken);
+        const t = normalizeSpeech(targetWord);
+        if (!s || !t) return false;
+        if (s === t || s.includes(t) || t.includes(s)) return true;
+        const maxDist = t.length <= 4 ? 1 : t.length <= 7 ? 2 : 3;
+        return levenshtein(s, t) <= maxDist;
+      }
+
+      function processSpokenTranscript(transcript) {
+        const clean = normalizeSpeech(transcript);
+        document.getElementById('micTranscriptText').textContent = `I heard: "${transcript}"`;
+        if (!clean) return;
+
+        const deck = getActiveDeck();
+        if (state.mode === 'quiz') {
+          // Check letter / ordinal choices first
+          const letterMap = [
+            { idx: 0, keys: ['a', 'option a', 'first', 'one', '1'] },
+            { idx: 1, keys: ['b', 'option b', 'second', 'two', '2'] },
+            { idx: 2, keys: ['c', 'option c', 'third', 'three', '3'] },
+            { idx: 3, keys: ['d', 'option d', 'fourth', 'four', '4'] }
+          ];
+          for (const entry of letterMap) {
+            if (entry.keys.includes(clean)) {
+              submitQuizChoice(entry.idx);
+              return;
+            }
+          }
+          // Check spoken word or definition words
+          for (let i = 0; i < currentQuizOptions.length; i++) {
+            const opt = currentQuizOptions[i];
+            if (isFuzzyWordMatch(clean, opt.word) || isFuzzyWordMatch(clean, opt.definition)) {
+              submitQuizChoice(i);
+              return;
+            }
+          }
+          showBanner(`Heard "${transcript}" � say A, B, C, D or the vocabulary word!`, 'error');
+        } else {
+          // Match Pairs mode: select matching word card
+          const sess = ensureSession(deck);
+          const candidate = deck.words.find(w => !sess.matchedIds.includes(w.id) && isFuzzyWordMatch(clean, w.word));
+          if (candidate) {
+            selectedLeftId = candidate.id;
+            renderMatchBoard();
+            evaluateMatchAttempt();
+            showBanner(`Selected "${candidate.word}"! Now tap or say its definition.`, 'info');
+          } else {
+            showBanner(`Heard "${transcript}" � say one of the remaining words on the left.`, 'error');
+          }
+        }
+      }
+
+      async function startVisualizer() {
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const source = audioCtx.createMediaStreamSource(micStream);
+          const analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 32;
+          source.connect(analyser);
+          const dataArray = new Uint8Array(analyser.frequencyBinCount);
+          const bars = document.querySelectorAll('#voiceBars span');
+
+          const tick = () => {
+            if (!isListening) return;
+            analyser.getByteFrequencyData(dataArray);
+            bars.forEach((bar, idx) => {
+              const val = dataArray[idx + 1] || 0;
+              const pct = Math.max(22, Math.min(100, Math.round((val / 255) * 100)));
+              bar.style.height = pct + '%';
+              bar.style.backgroundColor = val > 35 ? '#E11D48' : '#94A3B8';
+            });
+            micAnimFrame = requestAnimationFrame(tick);
+          };
+          tick();
+        } catch (_) {}
+      }
+
+      function stopVisualizer() {
+        if (micAnimFrame) cancelAnimationFrame(micAnimFrame);
+        if (micStream) {
+          micStream.getTracks().forEach(t => t.stop());
+          micStream = null;
+        }
+        if (audioCtx) {
+          audioCtx.close().catch(() => {});
+          audioCtx = null;
+        }
+        document.querySelectorAll('#voiceBars span').forEach((bar, i) => {
+          bar.style.height = ['25%', '45%', '30%', '55%', '25%'][i];
+          bar.style.backgroundColor = '#94A3B8';
+        });
+      }
+
+      function stopVoiceRecognition() {
+        isListening = false;
+        const btn = document.getElementById('micActionBtn');
+        btn.classList.remove('mic-listening', 'bg-slate-800');
+        btn.classList.add('bg-rose-600');
+        document.getElementById('micBtnLabel').textContent = 'Speak Answer';
+        stopVisualizer();
+        if (recognition) {
+          try { recognition.stop(); } catch (_) {}
+        }
+      }
+
+      function startVoiceRecognition() {
+        if (isListening) {
+          stopVoiceRecognition();
+          return;
+        }
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          document.getElementById('micTranscriptText').textContent = 'Voice input needs Safari or Chrome over HTTPS.';
+          return;
+        }
+
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+        recognition = new SpeechRec();
+        recognition.lang = 'en-US';
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 3;
+
+        isListening = true;
+        const btn = document.getElementById('micActionBtn');
+        btn.classList.add('mic-listening', 'bg-slate-800');
+        btn.classList.remove('bg-rose-600');
+        document.getElementById('micBtnLabel').textContent = 'Listening...';
+        document.getElementById('micTranscriptText').textContent = 'Listening � speak clearly now...';
+
+        startVisualizer();
+
+        let finalTranscript = '';
+        recognition.onresult = (event) => {
+          let interim = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const t = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalTranscript += t;
+            else interim += t;
+          }
+          document.getElementById('micTranscriptText').textContent = `I heard: "${finalTranscript || interim}"`;
+        };
+
+        recognition.onerror = (e) => {
+          document.getElementById('micTranscriptText').textContent = e.error === 'not-allowed'
+            ? 'Mic blocked � allow microphone in browser settings.'
+            : 'Didn�t catch that � tap Speak Answer to retry.';
+          stopVoiceRecognition();
+        };
+
+        recognition.onend = () => {
+          const heard = finalTranscript.trim();
+          stopVoiceRecognition();
+          if (heard) processSpokenTranscript(heard);
+        };
+
+        try {
+          recognition.start();
+        } catch (_) {
+          stopVoiceRecognition();
+        }
+      }
+
+      // ---------- My Vocab Lists Library Modal ----------
+      function openLibraryModal() {
+        pendingDeleteDeckId = null;
+        renderLibraryList();
+        document.getElementById('libraryModal').classList.remove('hidden');
+      }
+
+      function closeLibraryModal() {
+        document.getElementById('libraryModal').classList.add('hidden');
+      }
+
+      function renderLibraryList() {
+        const container = document.getElementById('libraryListContainer');
+        container.innerHTML = '';
+
+        state.decks.forEach(deck => {
+          const isCurrent = deck.id === state.activeDeckId;
+          const sess = state.sessions[deck.id];
+          const inProgress = sess && sess.eatenWedges > 0 && sess.eatenWedges < sess.totalWedges;
+          const masteredCount = deck.words.filter(w => (w.masteryScore || 0) >= 2).length;
+          const masteryPct = deck.words.length > 0 ? Math.round((masteredCount / deck.words.length) * 100) : 0;
+          const missedCount = deck.words.filter(w => (w.missedCount || 0) > (w.correctCount || 0) || (w.masteryScore || 0) < 0).length;
+
+          const card = document.createElement('div');
+          card.className = `rounded-2xl border-2 p-3.5 space-y-2.5 ${isCurrent ? 'border-amber-400 bg-amber-50/50' : 'border-slate-200 bg-white'}`;
+
+          const dateStr = new Date(deck.updatedAt || Date.now()).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <h3 class="font-display font-bold text-lg text-slate-900 truncate">${escapeHtml(deck.title)}</h3>
+                  ${isCurrent ? '<span class="text-[11px] font-extrabold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-md">Active</span>' : ''}
+                  ${inProgress ? `<span class="text-[11px] font-extrabold bg-sky-100 text-sky-900 px-2 py-0.5 rounded-md">&#129472; ${sess.eatenWedges}/${sess.totalWedges} In Progress</span>` : ''}
+                </div>
+                <p class="text-xs font-semibold text-slate-500 mt-0.5">${deck.words.length} words � Mastered ${masteryPct}% � Updated ${dateStr}</p>
+              </div>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-500 rounded-full" style="width: ${masteryPct}%"></div>
+            </div>
+          `;
+
+          const btnRow = document.createElement('div');
+          btnRow.className = 'flex flex-wrap items-center gap-1.5 pt-1';
+
+          const playBtn = document.createElement('button');
+          playBtn.type = 'button';
+          playBtn.className = 'px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs';
+          playBtn.textContent = inProgress ? '&#9654;&#65039; Resume' : '&#9654;&#65039; Play';
+          playBtn.onclick = () => {
+            state.activeDeckId = deck.id;
+            ensureSession(deck, false);
+            saveState();
+            closeLibraryModal();
+            refreshAllUI();
+          };
+          btnRow.appendChild(playBtn);
+
+          const freshBtn = document.createElement('button');
+          freshBtn.type = 'button';
+          freshBtn.className = 'px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs';
+          freshBtn.textContent = '&#128260; Start Fresh';
+          freshBtn.onclick = () => {
+            state.activeDeckId = deck.id;
+            ensureSession(deck, true, false);
+            saveState();
+            closeLibraryModal();
+            refreshAllUI();
+          };
+          btnRow.appendChild(freshBtn);
+
+          if (missedCount >= 2) {
+            const missedBtn = document.createElement('button');
+            missedBtn.type = 'button';
+            missedBtn.className = 'px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 font-bold text-xs';
+            missedBtn.textContent = `&#127919; Missed (${missedCount})`;
+            missedBtn.onclick = () => {
+              state.activeDeckId = deck.id;
+              ensureSession(deck, true, true);
+              saveState();
+              closeLibraryModal();
+              refreshAllUI();
+            };
+            btnRow.appendChild(missedBtn);
+          }
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 font-bold text-xs';
+          editBtn.textContent = '&#9999;&#65039; Edit';
+          editBtn.onclick = () => {
+            closeLibraryModal();
+            openImportModal(deck);
+          };
+          btnRow.appendChild(editBtn);
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs';
+          copyBtn.textContent = '&#128203; Copy';
+          copyBtn.onclick = () => {
+            const cloned = {
+              id: 'deck_' + Date.now(),
+              title: deck.title + ' (Copy)',
+              updatedAt: Date.now(),
+              words: deck.words.map((w, idx) => ({ ...w, id: 'cw_' + Date.now() + '_' + idx }))
+            };
+            state.decks.unshift(cloned);
+            saveState();
+            renderLibraryList();
+            renderDeckSelector();
+          };
+          btnRow.appendChild(copyBtn);
+
+          if (state.decks.length > 1) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            const confirming = pendingDeleteDeckId === deck.id;
+            delBtn.className = confirming
+              ? 'px-2.5 py-1.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs'
+              : 'px-2.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold text-xs';
+            delBtn.textContent = confirming ? 'Confirm Delete?' : '&#128465;&#65039; Delete';
+            delBtn.onclick = () => {
+              if (!confirming) {
+                pendingDeleteDeckId = deck.id;
+                renderLibraryList();
+              } else {
+                state.decks = state.decks.filter(d => d.id !== deck.id);
+                delete state.sessions[deck.id];
+                if (state.activeDeckId === deck.id) state.activeDeckId = state.decks[0].id;
+                pendingDeleteDeckId = null;
+                saveState();
+                renderLibraryList();
+                refreshAllUI();
+              }
+            };
+            btnRow.appendChild(delBtn);
+          }
+
+          card.appendChild(btnRow);
+          container.appendChild(card);
+        });
+      }
+
+      // ---------- Import / Edit Deck Modal + Photo OCR ----------
+      function openImportModal(deckToEdit = null) {
+        editingDeckId = deckToEdit ? deckToEdit.id : null;
+        document.getElementById('editorModalTitle').textContent = deckToEdit ? '&#9999;&#65039; Edit Vocabulary List' : '&#10133; Import Vocabulary List';
+        document.getElementById('deckTitleInput').value = deckToEdit ? deckToEdit.title : '';
+        document.getElementById('rawPasteInput').value = '';
+        document.getElementById('ocrStatusText').classList.add('hidden');
+
+        const container = document.getElementById('editorPairsContainer');
+        container.innerHTML = '';
+
+        const initialPairs = deckToEdit
+          ? deckToEdit.words
+          : [{ word: '', definition: '' }, { word: '', definition: '' }, { word: '', definition: '' }];
+
+        initialPairs.forEach(p => addEditorPairRow(p.word, p.definition, p));
+        document.getElementById('importModal').classList.remove('hidden');
+      }
+
+      function closeImportModal() {
+        document.getElementById('importModal').classList.add('hidden');
+      }
+
+      function addEditorPairRow(word = '', definition = '', existingObj = null) {
+        const container = document.getElementById('editorPairsContainer');
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-12 gap-1.5 items-center bg-slate-50 p-2 rounded-xl border border-slate-200';
+        row.dataset.existingId = existingObj?.id || '';
+        row.dataset.masteryScore = existingObj?.masteryScore || 0;
+        row.dataset.correctCount = existingObj?.correctCount || 0;
+        row.dataset.missedCount = existingObj?.missedCount || 0;
+
+        row.innerHTML = `
+          <input type="text" placeholder="Word" value="${escapeAttr(word)}"
+            class="pair-word-input col-span-4 border border-slate-300 bg-white rounded-lg px-2.5 py-2 text-xs sm:text-sm font-bold focus:outline-none focus:border-amber-500" />
+          <input type="text" placeholder="Definition" value="${escapeAttr(definition)}"
+            class="pair-def-input col-span-7 border border-slate-300 bg-white rounded-lg px-2.5 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:border-amber-500" />
+          <button type="button" aria-label="Remove row"
+            class="remove-row-btn col-span-1 h-9 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 font-bold text-xs">&#10005;</button>
+        `;
+        row.querySelector('.remove-row-btn').onclick = () => row.remove();
+        container.appendChild(row);
+      }
+
+      function parseLinesIntoPairs(rawText) {
+        const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const extracted = [];
+        lines.forEach(line => {
+          // Strip leading numbering like "1. " or "1) "
+          const cleaned = line.replace(/^\d+[\.\)\-]\s*/, '');
+          const match = cleaned.match(/^(.+?)\s*(?:[:=\-��]|\t)\s*(.+)$/);
+          if (match && match[1].trim() && match[2].trim()) {
+            extracted.push({ word: match[1].trim(), definition: match[2].trim() });
+          }
+        });
+        return extracted;
+      }
+
+      async function handleOcrImageUpload(file) {
+        if (!file) return;
+        const statusEl = document.getElementById('ocrStatusText');
+        statusEl.classList.remove('hidden');
+        statusEl.textContent = '&#128269; Reading words from photo (this takes a few seconds)...';
+
+        try {
+          if (typeof Tesseract === 'undefined') {
+            statusEl.textContent = '&#9888;&#65039; Offline OCR library unavailable � paste or type the words below.';
+            return;
+          }
+          const result = await Tesseract.recognize(file, 'eng');
+          const text = result?.data?.text || '';
+          document.getElementById('rawPasteInput').value = text.trim();
+          const parsed = parseLinesIntoPairs(text);
+          if (parsed.length > 0) {
+            const container = document.getElementById('editorPairsContainer');
+            container.innerHTML = '';
+            parsed.forEach(p => addEditorPairRow(p.word, p.definition));
+            statusEl.textContent = `&#9989; Found ${parsed.length} word-definition pairs! Review and tap Save.`;
+          } else {
+            statusEl.textContent = '&#128221; Text extracted above � add a "-" or ":" between each word and definition, then tap Auto-Extract.';
+          }
+        } catch (err) {
+          statusEl.textContent = '&#9888;&#65039; Could not scan photo. You can type or paste your words below.';
+        }
+      }
+
+      function saveEditedDeck() {
+        const title = document.getElementById('deckTitleInput').value.trim() || 'My Vocabulary List';
+        const rows = document.querySelectorAll('#editorPairsContainer > div');
+        const words = [];
+
+        rows.forEach((row, idx) => {
+          const w = row.querySelector('.pair-word-input').value.trim();
+          const d = row.querySelector('.pair-def-input').value.trim();
+          if (w && d) {
+            words.push({
+              id: row.dataset.existingId || ('w_' + Date.now() + '_' + idx),
+              word: w,
+              definition: d,
+              masteryScore: Number(row.dataset.masteryScore || 0),
+              correctCount: Number(row.dataset.correctCount || 0),
+              missedCount: Number(row.dataset.missedCount || 0)
+            });
+          }
+        });
+
+        if (words.length < 2) {
+          alert('Please add at least 2 vocabulary words and definitions to play.');
+          return;
+        }
+
+        if (editingDeckId) {
+          const existing = state.decks.find(d => d.id === editingDeckId);
+          if (existing) {
+            existing.title = title;
+            existing.words = words;
+            existing.updatedAt = Date.now();
+            delete state.sessions[existing.id];
+            state.activeDeckId = existing.id;
+          }
+        } else {
+          const newDeck = {
+            id: 'deck_' + Date.now(),
+            title,
+            updatedAt: Date.now(),
+            words
+          };
+          state.decks.unshift(newDeck);
+          state.activeDeckId = newDeck.id;
+        }
+
+        ensureSession(getActiveDeck(), true);
+        saveState();
+        closeImportModal();
+        refreshAllUI();
+      }
+
+      // ---------- UI Sync & Event Wiring ----------
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+      function escapeAttr(str) {
+        return String(str).replace(/"/g, '&quot;');
+      }
+
+      function renderDeckSelector() {
+        const select = document.getElementById('deckSelect');
+        select.innerHTML = '';
+        state.decks.forEach(d => {
+          const opt = document.createElement('option');
+          opt.value = d.id;
+          opt.textContent = `${d.title} (${d.words.length})`;
+          if (d.id === state.activeDeckId) opt.selected = true;
+          select.appendChild(opt);
+        });
+      }
+
+      function updateStatsDisplay() {
+        document.getElementById('statLifetimeCheese').textContent = state.stats.lifetimeCheese || 0;
+        document.getElementById('statLifetimeWins').textContent = state.stats.lifetimeWins || 0;
+        document.getElementById('ttsRateBtn').textContent = `Speed: ${state.ttsRate === 1 ? '1.0x' : '0.8x'}`;
+        document.getElementById('autoReadBtn').textContent = `Auto-Read: ${state.autoRead ? 'ON' : 'OFF'}`;
+        document.getElementById('autoMicBtn').textContent = `Auto-Mic: ${state.autoMic ? 'ON' : 'OFF'}`;
+      }
+
+      function syncModeTabs() {
+        const matchBtn = document.getElementById('modeMatchBtn');
+        const quizBtn = document.getElementById('modeQuizBtn');
+        const matchSec = document.getElementById('matchBoardSection');
+        const quizSec = document.getElementById('quizBoardSection');
+
+        if (state.mode === 'match') {
+          matchBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-white text-amber-900 shadow-xs transition';
+          quizBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold text-amber-800/80 hover:text-amber-950 transition';
+          matchSec.classList.remove('hidden');
+          quizSec.classList.add('hidden');
+          renderMatchBoard();
+        } else {
+          quizBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-white text-amber-900 shadow-xs transition';
+          matchBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold text-amber-800/80 hover:text-amber-950 transition';
+          quizSec.classList.remove('hidden');
+          matchSec.classList.add('hidden');
+          renderQuizBoard();
+        }
+      }
+
+      function refreshAllUI() {
+        hideBanner();
+        selectedLeftId = null;
+        selectedRightId = null;
+        const deck = getActiveDeck();
+        const sess = ensureSession(deck);
+
+        renderDeckSelector();
+        updateStatsDisplay();
+        applyOutfitTheme();
+        updateMollyCharacter(sess.eatenWedges, sess.totalWedges, false);
+
+        if (sess.eatenWedges >= sess.totalWedges) {
+          document.getElementById('victoryCard').classList.remove('hidden');
+        } else {
+          document.getElementById('victoryCard').classList.add('hidden');
+        }
+
+        syncModeTabs();
+      }
+
+      // Wire Controls
+      document.getElementById('deckSelect').addEventListener('change', (e) => {
+        state.activeDeckId = e.target.value;
+        ensureSession(getActiveDeck(), false);
+        saveState();
+        refreshAllUI();
+      });
+
+      document.getElementById('modeMatchBtn').addEventListener('click', () => {
+        state.mode = 'match';
+        saveState();
+        syncModeTabs();
+      });
+
+      document.getElementById('modeQuizBtn').addEventListener('click', () => {
+        state.mode = 'quiz';
+        saveState();
+        syncModeTabs();
+      });
+
+      document.getElementById('toggleSettingsBtn').addEventListener('click', () => {
+        document.getElementById('settingsBar').classList.toggle('hidden');
+      });
+
+      document.getElementById('ttsRateBtn').addEventListener('click', () => {
+        state.ttsRate = state.ttsRate === 1.0 ? 0.8 : 1.0;
+        saveState();
+        updateStatsDisplay();
+      });
+
+      document.getElementById('autoReadBtn').addEventListener('click', () => {
+        state.autoRead = !state.autoRead;
+        saveState();
+        updateStatsDisplay();
+      });
+
+      document.getElementById('autoMicBtn').addEventListener('click', () => {
+        state.autoMic = !state.autoMic;
+        saveState();
+        updateStatsDisplay();
+      });
+
+      document.getElementById('cycleOutfitBtn').addEventListener('click', () => {
+        state.outfitIdx = (state.outfitIdx + 1) % OUTFITS.length;
+        saveState();
+        applyOutfitTheme();
+        const outfit = OUTFITS[state.outfitIdx];
+        showBanner(`Molly changed into her ${outfit.name} outfit!`, 'info');
+      });
+
+      document.getElementById('resetRoundBtn').addEventListener('click', () => {
+        ensureSession(getActiveDeck(), true);
+        refreshAllUI();
+      });
+
+      document.getElementById('playAgainBtn').addEventListener('click', () => {
+        ensureSession(getActiveDeck(), true);
+        refreshAllUI();
+      });
+
+      document.getElementById('switchListAfterWinBtn').addEventListener('click', openLibraryModal);
+
+      document.getElementById('toggleClozeBtn').addEventListener('click', () => {
+        state.clozeMode = !state.clozeMode;
+        saveState();
+        renderQuizBoard();
+      });
+
+      document.getElementById('micActionBtn').addEventListener('click', startVoiceRecognition);
+      document.getElementById('dismissTtsWarn').addEventListener('click', () => {
+        document.getElementById('ttsWarningBanner').classList.add('hidden');
+      });
+
+      // Library & Import Modals
+      document.getElementById('openLibraryBtn').addEventListener('click', openLibraryModal);
+      document.getElementById('closeLibraryBtn').addEventListener('click', closeLibraryModal);
+      document.getElementById('libraryNewListBtn').addEventListener('click', () => {
+        closeLibraryModal();
+        openImportModal(null);
+      });
+
+      document.getElementById('openImportBtn').addEventListener('click', () => openImportModal(null));
+      document.getElementById('closeImportBtn').addEventListener('click', closeImportModal);
+      document.getElementById('cancelImportBtn').addEventListener('click', closeImportModal);
+      document.getElementById('addEmptyPairBtn').addEventListener('click', () => addEditorPairRow('', ''));
+      document.getElementById('saveDeckBtn').addEventListener('click', saveEditedDeck);
+
+      document.getElementById('parseTextBtn').addEventListener('click', () => {
+        const raw = document.getElementById('rawPasteInput').value;
+        const parsed = parseLinesIntoPairs(raw);
+        if (parsed.length === 0) {
+          alert('No pairs found. Format each line as: Word - Definition');
+          return;
+        }
+        const container = document.getElementById('editorPairsContainer');
+        container.innerHTML = '';
+        parsed.forEach(p => addEditorPairRow(p.word, p.definition));
+      });
+
+      document.getElementById('ocrImageInput').addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) handleOcrImageUpload(e.target.files[0]);
+      });
+
+      // Backup Export & Restore
+      document.getElementById('exportBackupBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `molly-mouse-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('importBackupInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(reader.result);
+            if (imported && Array.isArray(imported.decks) && imported.decks.length > 0) {
+              state = { ...state, ...imported };
+              saveState();
+              closeLibraryModal();
+              refreshAllUI();
+              showBanner('Backup restored successfully!', 'success');
+            } else {
+              alert('Invalid Molly Mouse backup file.');
+            }
+          } catch (_) {
+            alert('Could not read that JSON backup file.');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Boot
+      loadState();
+      initSpeechVoices();
+      refreshAllUI();
+    })();
+  </script>
+</body>
+</html>
