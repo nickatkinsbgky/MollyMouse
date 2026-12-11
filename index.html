@@ -361,7 +361,7 @@
       <!-- Row 1: Brand, Active Deck Selector, Lists, Import -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <span class="text-2xl leading-none select-none" aria-hidden="true">&#128045;</span>
+          <span class="text-2xl leading-none select-none" aria-hidden="true">🐭</span>
           <span class="font-display font-bold text-lg sm:text-xl text-amber-700 tracking-tight whitespace-nowrap">Molly Mouse</span>
         </div>
 
@@ -372,13 +372,13 @@
 
           <button id="openLibraryBtn" type="button"
             class="inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-bold text-xs sm:text-sm px-2.5 py-2 rounded-xl border border-slate-300 transition whitespace-nowrap">
-            <span>&#128194;</span>
+            <span>📂</span>
             <span class="hidden xs:inline sm:inline">Lists</span>
           </button>
 
           <button id="openImportBtn" type="button"
             class="inline-flex items-center gap-1 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold text-xs sm:text-sm px-2.5 py-2 rounded-xl shadow-sm transition whitespace-nowrap">
-            <span>&#10133;</span>
+            <span>➕</span>
             <span>Add</span>
           </button>
         </div>
@@ -389,11 +389,11 @@
         <div class="inline-flex bg-amber-100/80 p-1 rounded-xl border border-amber-200" role="tablist">
           <button id="modeMatchBtn" type="button" role="tab"
             class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition">
-            &#128279; Match Pairs
+            🔗 Match Pairs
           </button>
           <button id="modeQuizBtn" type="button" role="tab"
             class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition">
-            &#127919; Quiz & Cloze
+            🎯 Quiz & Cloze
           </button>
         </div>
 
@@ -422,9 +422,9 @@
             </button>
           </div>
           <div class="flex items-center gap-2 text-amber-900 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200">
-            <span>&#129472; <span id="statLifetimeCheese">0</span></span>
+            <span>🧀 <span id="statLifetimeCheese">0</span></span>
             <span>�</span>
-            <span>&#127942; <span id="statLifetimeWins">0</span></span>
+            <span>🏆 <span id="statLifetimeWins">0</span></span>
           </div>
         </div>
       </div>
@@ -434,8 +434,8 @@
   <!-- TTS Sandbox Warning Banner (shown only if browser speechSynthesis is blocked/empty) -->
   <div id="ttsWarningBanner" class="hidden max-w-3xl mx-auto px-3 pt-2">
     <div class="bg-amber-100 border border-amber-400 text-amber-950 text-xs font-semibold rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-      <span>&#128263; Browser speech voices aren't active in this view. Open in Safari or Chrome and tap anywhere to enable read-aloud.</span>
-      <button id="dismissTtsWarn" type="button" class="font-extrabold px-2 py-1 text-amber-900">&#10005;</button>
+      <span>🔇 Browser speech voices aren't active in this view. Open in Safari or Chrome and tap anywhere to enable read-aloud.</span>
+      <button id="dismissTtsWarn" type="button" class="font-extrabold px-2 py-1 text-amber-900">✕</button>
     </div>
   </div>
 
@@ -633,7 +633,7 @@
             </div>
             <button id="openWardrobeBtn" type="button" title="Open Molly's Wardrobe"
               class="relative listen-btn-slot px-3 h-12 bg-pink-100 hover:bg-pink-200 active:scale-95 border-2 border-pink-300 rounded-2xl text-pink-950 font-display font-bold text-sm gap-1 shadow-xs transition">
-              <span class="text-xl">&#128087;</span>
+              <span class="text-xl">👗</span>
               <span class="hidden xs:inline">Closet</span>
               <span id="wardrobeNewBadge" class="hidden absolute -top-2 -right-2 bg-rose-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full shadow">NEW!</span>
             </button>
@@ -672,7 +672,7 @@
 
     <!-- Victory Screen Banner (when all wedges are eaten) -->
     <section id="victoryCard" class="hidden bg-gradient-to-br from-amber-100 via-yellow-50 to-pink-100 border-4 border-amber-400 rounded-3xl p-5 text-center space-y-4 shadow-md">
-      <div class="text-5xl">&#129472;&#128045;&#127942;</div>
+      <div class="text-5xl">🧀🐭🏆</div>
       <h2 class="font-display font-bold text-2xl sm:text-3xl text-amber-900">
         "Oof! My belly is SO full � I can't eat any more cheese! You Win, Molly!"
       </h2>
@@ -683,15 +683,15 @@
       <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
         <button id="playAgainBtn" type="button"
           class="bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-display font-bold text-lg px-6 py-3 rounded-2xl shadow">
-          &#128260; Play List Again
+          🔄 Play List Again
         </button>
         <button id="victoryWardrobeBtn" type="button"
           class="bg-pink-500 hover:bg-pink-600 active:scale-95 text-white font-display font-bold text-lg px-5 py-3 rounded-2xl shadow">
-          &#128087; Open Closet
+          👗 Open Closet
         </button>
         <button id="switchListAfterWinBtn" type="button"
           class="bg-white hover:bg-slate-50 active:scale-95 text-slate-800 border-2 border-slate-300 font-bold text-base px-5 py-3 rounded-2xl">
-          &#128194; Choose Another List
+          📂 Choose Another List
         </button>
       </div>
     </section>
@@ -727,7 +727,7 @@
         <span id="quizProgressLabel" class="text-xs sm:text-sm font-extrabold text-slate-600">Question 1 of 6</span>
         <button id="toggleClozeBtn" type="button"
           class="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100">
-          Mode: Word &#8594; Definition
+          Mode: Word → Definition
         </button>
       </div>
 
@@ -758,7 +758,7 @@
     <div class="max-w-3xl mx-auto flex items-center justify-between gap-2.5">
       <button id="micActionBtn" type="button"
         class="flex-shrink-0 inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-display font-bold text-base px-4 py-3 rounded-2xl shadow transition">
-        <span id="micIcon" class="text-xl">&#127908;</span>
+        <span id="micIcon" class="text-xl">🎤</span>
         <span id="micBtnLabel">Speak Answer</span>
       </button>
 
@@ -782,10 +782,10 @@
     <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
       <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between">
         <div>
-          <h2 class="font-display font-bold text-xl text-slate-900">&#128194; My Vocab Lists</h2>
+          <h2 class="font-display font-bold text-xl text-slate-900">📂 My Vocab Lists</h2>
           <p class="text-xs font-semibold text-slate-500">All lists & cheese progress save automatically</p>
         </div>
-        <button id="closeLibraryBtn" type="button" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-700">&#10005;</button>
+        <button id="closeLibraryBtn" type="button" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-700">✕</button>
       </div>
 
       <div id="libraryListContainer" class="p-4 overflow-y-auto space-y-3 flex-1"></div>
@@ -794,16 +794,16 @@
         <div class="flex items-center gap-2">
           <button id="exportBackupBtn" type="button"
             class="text-xs font-extrabold px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700">
-            &#11015;&#65039; Export Backup (.json)
+            ⬇️ Export Backup (.json)
           </button>
           <label class="text-xs font-extrabold px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 cursor-pointer">
-            &#11014;&#65039; Restore (.json)
+            ⬆️ Restore (.json)
             <input id="importBackupInput" type="file" accept=".json,application/json" class="hidden" />
           </label>
         </div>
         <button id="libraryNewListBtn" type="button"
           class="text-xs font-extrabold px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white">
-          &#10133; Import New List
+          ➕ Import New List
         </button>
       </div>
     </div>
@@ -813,8 +813,8 @@
   <div id="importModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
       <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between">
-        <h2 id="editorModalTitle" class="font-display font-bold text-xl text-slate-900">&#10133; Import Vocabulary List</h2>
-        <button id="closeImportBtn" type="button" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-700">&#10005;</button>
+        <h2 id="editorModalTitle" class="font-display font-bold text-xl text-slate-900">➕ Import Vocabulary List</h2>
+        <button id="closeImportBtn" type="button" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-700">✕</button>
       </div>
 
       <div class="p-4 overflow-y-auto space-y-4 flex-1">
@@ -826,18 +826,20 @@
 
         <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-extrabold text-amber-900">&#128248; Snap Worksheet Photo or Paste Text</span>
+            <span class="text-xs font-extrabold text-amber-900">📸 Snap Worksheet Photo or Paste Text</span>
             <label class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs px-3 py-2 rounded-xl cursor-pointer shadow-xs">
-              <span>&#128247; Scan Photo (OCR)</span>
+              <span>📷 Scan Photo (OCR)</span>
               <input id="ocrImageInput" type="file" accept="image/*" capture="environment" class="hidden" />
             </label>
           </div>
           <p id="ocrStatusText" class="hidden text-xs font-bold text-sky-800 bg-sky-100 px-3 py-1.5 rounded-lg"></p>
-          <textarea id="rawPasteInput" rows="3" placeholder="Paste lines like:&#10;Gravity - The force that pulls objects toward Earth&#10;Orbit: The curved path of a planet around a star"
+          <textarea id="rawPasteInput" rows="3" placeholder="Paste lines like:
+Gravity - The force that pulls objects toward Earth
+Orbit: The curved path of a planet around a star"
             class="w-full border border-amber-300 bg-white rounded-xl p-2.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-amber-500"></textarea>
           <button id="parseTextBtn" type="button"
             class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm py-2 rounded-xl">
-            &#10024; Auto-Extract Words & Definitions Below
+            ✨ Auto-Extract Words & Definitions Below
           </button>
         </div>
 
@@ -853,7 +855,7 @@
       <div class="px-4 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2">
         <button id="cancelImportBtn" type="button" class="px-4 py-2.5 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-200">Cancel</button>
         <button id="saveDeckBtn" type="button" class="px-5 py-2.5 rounded-xl font-display font-bold text-base bg-emerald-600 hover:bg-emerald-700 text-white shadow">
-          &#128190; Save & Play List
+          💾 Save & Play List
         </button>
       </div>
     </div>
@@ -864,17 +866,17 @@
     <div class="bg-white w-full max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
       <div class="px-4 py-3.5 border-b border-pink-200 bg-gradient-to-r from-pink-50 to-amber-50 flex items-center justify-between">
         <div>
-          <h2 class="font-display font-bold text-xl text-pink-950">&#128087; Molly's Dress-Up Closet</h2>
-          <p id="wardrobeStatsSub" class="text-xs font-extrabold text-amber-800">&#127942; 0 Lifetime Wins � Win rounds to unlock more styles!</p>
+          <h2 class="font-display font-bold text-xl text-pink-950">👗 Molly's Dress-Up Closet</h2>
+          <p id="wardrobeStatsSub" class="text-xs font-extrabold text-amber-800">🏆 0 Lifetime Wins � Win rounds to unlock more styles!</p>
         </div>
-        <button id="closeWardrobeBtn" type="button" class="w-10 h-10 rounded-xl bg-white hover:bg-pink-100 border border-pink-200 font-extrabold text-slate-700">&#10005;</button>
+        <button id="closeWardrobeBtn" type="button" class="w-10 h-10 rounded-xl bg-white hover:bg-pink-100 border border-pink-200 font-extrabold text-slate-700">✕</button>
       </div>
 
       <div class="p-4 overflow-y-auto space-y-5 flex-1">
         <!-- Outfits Section -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-pink-800">&#128085; T-Shirts & Outfits</h3>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-pink-800">👕 T-Shirts & Outfits</h3>
             <span id="outfitUnlockCount" class="text-xs font-bold text-slate-500">2 / 6 Unlocked</span>
           </div>
           <div id="wardrobeOutfitsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
@@ -883,7 +885,7 @@
         <!-- Hats Section -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-800">&#128081; Hats & Headwear</h3>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-800">👑 Hats & Headwear</h3>
             <span id="hatUnlockCount" class="text-xs font-bold text-slate-500">1 / 5 Unlocked</span>
           </div>
           <div id="wardrobeHatsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
@@ -892,7 +894,7 @@
         <!-- Accessories Section -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-800">&#10024; Accessories</h3>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-800">✨ Accessories</h3>
             <span id="accUnlockCount" class="text-xs font-bold text-slate-500">1 / 5 Unlocked</span>
           </div>
           <div id="wardrobeAccGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
@@ -902,11 +904,11 @@
       <div class="px-4 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
         <button id="randomizeOutfitBtn" type="button"
           class="px-4 py-2.5 rounded-xl bg-pink-100 hover:bg-pink-200 text-pink-950 font-display font-bold text-sm border border-pink-300">
-          &#127922; Mix & Match Unlocked
+          🎲 Mix & Match Unlocked
         </button>
         <button id="doneWardrobeBtn" type="button"
           class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-display font-bold text-base shadow">
-          &#9989; Done Dressing Up
+          ✅ Done Dressing Up
         </button>
       </div>
     </div>
@@ -917,28 +919,28 @@
       const STORAGE_KEY = 'molly_mouse_v2_state';
 
       const OUTFITS = [
-        { id: 'coral', name: 'Coral Tee', icon: '&#129472;', unlockWins: 0, shirt: '#F43F5E', stroke: '#881337', emblem: 'cheese' },
-        { id: 'mint', name: 'Mint Star', icon: '&#11088;', unlockWins: 0, shirt: '#10B981', stroke: '#065F46', emblem: 'star' },
-        { id: 'purple', name: 'Purple Heart', icon: '&#128156;', unlockWins: 1, shirt: '#8B5CF6', stroke: '#4C1D95', emblem: 'heart' },
-        { id: 'sunny', name: 'Sunny Polka', icon: '&#127804;', unlockWins: 2, shirt: '#F59E0B', stroke: '#78350F', emblem: 'polka' },
-        { id: 'royal', name: 'Royal Sky', icon: '&#128142;', unlockWins: 4, shirt: '#0EA5E9', stroke: '#0C4A6E', emblem: 'diamond' },
-        { id: 'rainbow', name: 'Rainbow Party', icon: '&#127752;', unlockWins: 6, shirt: 'url(#rainbowShirtGrad)', stroke: '#312E81', emblem: 'rainbow' }
+        { id: 'coral', name: 'Coral Tee', icon: '🧀', unlockWins: 0, shirt: '#F43F5E', stroke: '#881337', emblem: 'cheese' },
+        { id: 'mint', name: 'Mint Star', icon: '⭐', unlockWins: 0, shirt: '#10B981', stroke: '#065F46', emblem: 'star' },
+        { id: 'purple', name: 'Purple Heart', icon: '💜', unlockWins: 1, shirt: '#8B5CF6', stroke: '#4C1D95', emblem: 'heart' },
+        { id: 'sunny', name: 'Sunny Polka', icon: '🌼', unlockWins: 2, shirt: '#F59E0B', stroke: '#78350F', emblem: 'polka' },
+        { id: 'royal', name: 'Royal Sky', icon: '💎', unlockWins: 4, shirt: '#0EA5E9', stroke: '#0C4A6E', emblem: 'diamond' },
+        { id: 'rainbow', name: 'Rainbow Party', icon: '🌈', unlockWins: 6, shirt: 'url(#rainbowShirtGrad)', stroke: '#312E81', emblem: 'rainbow' }
       ];
 
       const HATS = [
-        { id: 'none', name: 'Pink Bow Only', icon: '&#127872;', unlockWins: 0 },
-        { id: 'crown', name: 'Golden Crown', icon: '&#128081;', unlockWins: 1 },
-        { id: 'chef', name: 'Cheese Chef', icon: '&#128104;&#8205;&#127859;', unlockWins: 2 },
-        { id: 'wizard', name: 'Star Wizard', icon: '&#129497;&#8205;&#9792;&#65039;', unlockWins: 4 },
-        { id: 'bunny', name: 'Bunny Ears', icon: '&#128048;', unlockWins: 6 }
+        { id: 'none', name: 'Pink Bow Only', icon: '🎀', unlockWins: 0 },
+        { id: 'crown', name: 'Golden Crown', icon: '👑', unlockWins: 1 },
+        { id: 'chef', name: 'Cheese Chef', icon: '👨‍🍳', unlockWins: 2 },
+        { id: 'wizard', name: 'Star Wizard', icon: '🧙‍♀️', unlockWins: 4 },
+        { id: 'bunny', name: 'Bunny Ears', icon: '🐰', unlockWins: 6 }
       ];
 
       const ACCESSORIES = [
-        { id: 'none', name: 'No Extra', icon: '&#128045;', unlockWins: 0 },
-        { id: 'glasses', name: 'Star Shades', icon: '&#128374;&#65039;', unlockWins: 1 },
-        { id: 'scarf', name: 'Cozy Scarf', icon: '&#129507;', unlockWins: 2 },
-        { id: 'cape', name: 'Super Cape', icon: '&#129464;&#8205;&#9792;&#65039;', unlockWins: 3 },
-        { id: 'wand', name: 'Magic Wand', icon: '&#129668;', unlockWins: 5 }
+        { id: 'none', name: 'No Extra', icon: '🐭', unlockWins: 0 },
+        { id: 'glasses', name: 'Star Shades', icon: '🕶️', unlockWins: 1 },
+        { id: 'scarf', name: 'Cozy Scarf', icon: '🧣', unlockWins: 2 },
+        { id: 'cape', name: 'Super Cape', icon: '🦸‍♀️', unlockWins: 3 },
+        { id: 'wand', name: 'Magic Wand', icon: '🪄', unlockWins: 5 }
       ];
 
       const DEFAULT_DECKS = [
@@ -1294,7 +1296,7 @@
           chip.className = isEaten
             ? 'inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slate-100 border border-dashed border-slate-300 text-slate-400 text-xs font-bold'
             : 'inline-flex items-center justify-center w-8 h-8 rounded-xl bg-amber-200 border border-amber-400 text-lg shadow-2xs transition-transform';
-          chip.textContent = isEaten ? '&#10003;' : '&#129472;';
+          chip.textContent = isEaten ? '✓' : '🧀';
           chip.title = isEaten ? 'Eaten!' : 'Cheese wedge waiting';
           platter.appendChild(chip);
         }
@@ -1322,7 +1324,7 @@
 
       function renderWardrobeModal() {
         const wins = state.stats.lifetimeWins || 0;
-        document.getElementById('wardrobeStatsSub').textContent = `&#127942; ${wins} Lifetime ${wins === 1 ? 'Win' : 'Wins'} � Win rounds to unlock more styles!`;
+        document.getElementById('wardrobeStatsSub').textContent = `🏆 ${wins} Lifetime ${wins === 1 ? 'Win' : 'Wins'} � Win rounds to unlock more styles!`;
 
         // Outfits Grid
         const outfitsGrid = document.getElementById('wardrobeOutfitsGrid');
@@ -1414,12 +1416,12 @@
 
         btn.innerHTML = `
           <div class="flex items-center justify-between w-full">
-            <span class="text-2xl leading-none">${unlocked ? icon : '&#128274;'}</span>
+            <span class="text-2xl leading-none">${unlocked ? icon : '🔒'}</span>
             ${
               isEquipped
                 ? '<span class="text-[10px] font-extrabold uppercase bg-pink-500 text-white px-2 py-0.5 rounded-full">Wearing</span>'
                 : !unlocked
-                  ? `<span class="text-[10px] font-extrabold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">&#127942; ${unlockWins} ${unlockWins === 1 ? 'Win' : 'Wins'}</span>`
+                  ? `<span class="text-[10px] font-extrabold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">🏆 ${unlockWins} ${unlockWins === 1 ? 'Win' : 'Wins'}</span>`
                   : '<span class="text-[10px] font-bold text-slate-400">Tap to wear</span>'
             }
           </div>
@@ -1462,7 +1464,7 @@
           const freshItems = getNewlyUnlockedItems(state.stats.lifetimeWins);
           if (freshItems.length > 0) {
             state.hasNewUnlock = true;
-            calloutEl.textContent = `&#127881; New Closet Unlock: ${freshItems.join(' + ')}!`;
+            calloutEl.textContent = `🎉 New Closet Unlock: ${freshItems.join(' + ')}!`;
             calloutEl.classList.remove('hidden');
           } else {
             calloutEl.classList.add('hidden');
@@ -1525,7 +1527,7 @@
 
           const textCol = document.createElement('div');
           textCol.className = 'vocab-text-col';
-          textCol.innerHTML = `<span class="font-display font-bold text-base sm:text-lg leading-snug">${escapeHtml(item.word)}</span>${isMatched ? ' <span class="text-xs font-extrabold text-emerald-700">&#10003; Matched</span>' : ''}`;
+          textCol.innerHTML = `<span class="font-display font-bold text-base sm:text-lg leading-snug">${escapeHtml(item.word)}</span>${isMatched ? ' <span class="text-xs font-extrabold text-emerald-700">✓ Matched</span>' : ''}`;
 
           const speakBtn = document.createElement('button');
           speakBtn.type = 'button';
@@ -1678,7 +1680,7 @@
         document.getElementById('quizProgressLabel').textContent = `Question ${currentNum} of ${total}`;
         document.getElementById('toggleClozeBtn').textContent = state.clozeMode
           ? 'Mode: Cloze (Fill Word)'
-          : 'Mode: Word &#8594; Definition';
+          : 'Mode: Word → Definition';
 
         const target = getCurrentQuizWord();
         const promptTag = document.getElementById('quizPromptTag');
@@ -1997,7 +1999,7 @@
                 <div class="flex flex-wrap items-center gap-1.5">
                   <h3 class="font-display font-bold text-lg text-slate-900 truncate">${escapeHtml(deck.title)}</h3>
                   ${isCurrent ? '<span class="text-[11px] font-extrabold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-md">Active</span>' : ''}
-                  ${inProgress ? `<span class="text-[11px] font-extrabold bg-sky-100 text-sky-900 px-2 py-0.5 rounded-md">&#129472; ${sess.eatenWedges}/${sess.totalWedges} In Progress</span>` : ''}
+                  ${inProgress ? `<span class="text-[11px] font-extrabold bg-sky-100 text-sky-900 px-2 py-0.5 rounded-md">🧀 ${sess.eatenWedges}/${sess.totalWedges} In Progress</span>` : ''}
                 </div>
                 <p class="text-xs font-semibold text-slate-500 mt-0.5">${deck.words.length} words � Mastered ${masteryPct}% � Updated ${dateStr}</p>
               </div>
@@ -2013,7 +2015,7 @@
           const playBtn = document.createElement('button');
           playBtn.type = 'button';
           playBtn.className = 'px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs';
-          playBtn.textContent = inProgress ? '&#9654;&#65039; Resume' : '&#9654;&#65039; Play';
+          playBtn.textContent = inProgress ? '▶️ Resume' : '▶️ Play';
           playBtn.onclick = () => {
             state.activeDeckId = deck.id;
             ensureSession(deck, false);
@@ -2026,7 +2028,7 @@
           const freshBtn = document.createElement('button');
           freshBtn.type = 'button';
           freshBtn.className = 'px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs';
-          freshBtn.textContent = '&#128260; Start Fresh';
+          freshBtn.textContent = '🔄 Start Fresh';
           freshBtn.onclick = () => {
             state.activeDeckId = deck.id;
             ensureSession(deck, true, false);
@@ -2040,7 +2042,7 @@
             const missedBtn = document.createElement('button');
             missedBtn.type = 'button';
             missedBtn.className = 'px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 font-bold text-xs';
-            missedBtn.textContent = `&#127919; Missed (${missedCount})`;
+            missedBtn.textContent = `🎯 Missed (${missedCount})`;
             missedBtn.onclick = () => {
               state.activeDeckId = deck.id;
               ensureSession(deck, true, true);
@@ -2054,7 +2056,7 @@
           const editBtn = document.createElement('button');
           editBtn.type = 'button';
           editBtn.className = 'px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 font-bold text-xs';
-          editBtn.textContent = '&#9999;&#65039; Edit';
+          editBtn.textContent = '✏️ Edit';
           editBtn.onclick = () => {
             closeLibraryModal();
             openImportModal(deck);
@@ -2064,7 +2066,7 @@
           const copyBtn = document.createElement('button');
           copyBtn.type = 'button';
           copyBtn.className = 'px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs';
-          copyBtn.textContent = '&#128203; Copy';
+          copyBtn.textContent = '📋 Copy';
           copyBtn.onclick = () => {
             const cloned = {
               id: 'deck_' + Date.now(),
@@ -2086,7 +2088,7 @@
             delBtn.className = confirming
               ? 'px-2.5 py-1.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs'
               : 'px-2.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold text-xs';
-            delBtn.textContent = confirming ? 'Confirm Delete?' : '&#128465;&#65039; Delete';
+            delBtn.textContent = confirming ? 'Confirm Delete?' : '🗑️ Delete';
             delBtn.onclick = () => {
               if (!confirming) {
                 pendingDeleteDeckId = deck.id;
@@ -2112,7 +2114,7 @@
       // ---------- Import / Edit Deck Modal + Photo OCR ----------
       function openImportModal(deckToEdit = null) {
         editingDeckId = deckToEdit ? deckToEdit.id : null;
-        document.getElementById('editorModalTitle').textContent = deckToEdit ? '&#9999;&#65039; Edit Vocabulary List' : '&#10133; Import Vocabulary List';
+        document.getElementById('editorModalTitle').textContent = deckToEdit ? '✏️ Edit Vocabulary List' : '➕ Import Vocabulary List';
         document.getElementById('deckTitleInput').value = deckToEdit ? deckToEdit.title : '';
         document.getElementById('rawPasteInput').value = '';
         document.getElementById('ocrStatusText').classList.add('hidden');
@@ -2147,7 +2149,7 @@
           <input type="text" placeholder="Definition" value="${escapeAttr(definition)}"
             class="pair-def-input col-span-7 border border-slate-300 bg-white rounded-lg px-2.5 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:border-amber-500" />
           <button type="button" aria-label="Remove row"
-            class="remove-row-btn col-span-1 h-9 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 font-bold text-xs">&#10005;</button>
+            class="remove-row-btn col-span-1 h-9 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 font-bold text-xs">✕</button>
         `;
         row.querySelector('.remove-row-btn').onclick = () => row.remove();
         container.appendChild(row);
@@ -2170,11 +2172,11 @@
         if (!file) return;
         const statusEl = document.getElementById('ocrStatusText');
         statusEl.classList.remove('hidden');
-        statusEl.textContent = '&#128269; Reading words from photo (this takes a few seconds)...';
+        statusEl.textContent = '🔍 Reading words from photo (this takes a few seconds)...';
 
         try {
           if (typeof Tesseract === 'undefined') {
-            statusEl.textContent = '&#9888;&#65039; Offline OCR library unavailable � paste or type the words below.';
+            statusEl.textContent = '⚠️ Offline OCR library unavailable � paste or type the words below.';
             return;
           }
           const result = await Tesseract.recognize(file, 'eng');
@@ -2185,12 +2187,12 @@
             const container = document.getElementById('editorPairsContainer');
             container.innerHTML = '';
             parsed.forEach(p => addEditorPairRow(p.word, p.definition));
-            statusEl.textContent = `&#9989; Found ${parsed.length} word-definition pairs! Review and tap Save.`;
+            statusEl.textContent = `✅ Found ${parsed.length} word-definition pairs! Review and tap Save.`;
           } else {
-            statusEl.textContent = '&#128221; Text extracted above � add a "-" or ":" between each word and definition, then tap Auto-Extract.';
+            statusEl.textContent = '📝 Text extracted above � add a "-" or ":" between each word and definition, then tap Auto-Extract.';
           }
         } catch (err) {
-          statusEl.textContent = '&#9888;&#65039; Could not scan photo. You can type or paste your words below.';
+          statusEl.textContent = '⚠️ Could not scan photo. You can type or paste your words below.';
         }
       }
 
@@ -2247,7 +2249,7 @@
 
       // ---------- UI Sync & Event Wiring ----------
       function escapeHtml(str) {
-        return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": ''' }[m]));
       }
       function escapeAttr(str) {
         return String(str).replace(/"/g, '&quot;');
